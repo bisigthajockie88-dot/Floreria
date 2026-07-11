@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Florería Sauco · Punto de Venta</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap');
+  :root {
+    --vino:#a3355a; --dorado:#c69a3e; --hoja:#4f7a5a;
+    --oscuro:#161211; --medio:#211c1a; --claro:#2c2422;
+    --texto:#f3ece3; --gris:#9b8f85;
+    --verde:#4f9d6e; --rojo:#c1503f;
+    --nav-h:70px;
+  }
+  body.modo-claro {
+    --oscuro:#faf6f0; --medio:#efe7db; --claro:#e2d6c4;
+    --texto:#231a15; --gris:#6b5f54; --vino:#8a2647;
+    --dorado:#9c7423; --verde:#2f7a4d; --rojo:#a6392a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{background:var(--oscuro);color:var(--texto);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:calc(var(--nav-h) + 8px);}
+
+  header{background:var(--medio);padding:10px 16px 8px;border-bottom:2px solid var(--vino);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
+  header .marca{display:flex;align-items:center;gap:8px;}
+  header .marca-icon{font-size:22px;}
+  header h1{font-family:'Fraunces',serif;font-weight:600;font-size:19px;color:var(--vino);letter-spacing:0.3px;line-height:1.05;}
+  header h1 small{display:block;font-family:'Inter',sans-serif;font-size:9px;color:var(--dorado);letter-spacing:2px;font-weight:700;text-transform:uppercase;}
+  .header-total{text-align:right;}
+  .header-total-label{font-size:9px;color:var(--gris);text-transform:uppercase;letter-spacing:0.5px;}
+  .header-total-monto{font-family:'Fraunces',serif;font-weight:700;font-size:26px;color:var(--verde);letter-spacing:0.3px;line-height:1;}
+  .header-fecha{font-size:9px;color:var(--gris);margin-top:1px;text-transform:capitalize;}
+
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:var(--medio);border-top:2px solid var(--vino);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom);}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--gris);gap:3px;padding:8px 4px;position:relative;}
+  .nav-item:active{opacity:0.7;}
+  .nav-item .nav-icon{font-size:21px;line-height:1;}
+  .nav-item .nav-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;}
+  .nav-item.active{color:var(--dorado);}
+  .nav-item.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--dorado);border-radius:0 0 4px 4px;}
+  .nav-badge{position:absolute;top:6px;right:22%;background:var(--vino);color:white;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 3px;}
+  .nav-badge.visible{display:flex;}
+
+  .submenu{background:var(--medio);border-bottom:1px solid var(--claro);display:flex;overflow-x:auto;}
+  .sub-item{flex:1;text-align:center;padding:11px 10px;font-size:11px;font-weight:700;color:var(--gris);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;text-transform:uppercase;letter-spacing:0.4px;}
+  .sub-item.active{color:var(--dorado);border-bottom-color:var(--dorado);}
+
+  .seccion{display:none;padding:14px;}
+  .seccion.active{display:block;}
+  .subtab{display:none;}
+  .subtab.active{display:block;}
+
+  h2.titulo{font-family:'Fraunces',serif;font-weight:600;font-size:21px;color:var(--vino);letter-spacing:0.2px;margin-bottom:2px;}
+  .subt{font-size:12px;color:var(--gris);margin-bottom:16px;}
+
+  .card{background:var(--medio);border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid var(--claro);}
+  .card h3{font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--texto);margin-bottom:12px;}
+  label.campo-label{display:block;font-size:11px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+  input[type="text"], input[type="number"]{width:100%;background:var(--oscuro);border:1px solid var(--claro);border-radius:10px;padding:13px 14px;color:var(--texto);font-size:15px;outline:none;font-family:'Inter',sans-serif;}
+  input[type="text"]:focus, input[type="number"]:focus{border-color:var(--dorado);}
+  input.monto{font-size:22px;font-weight:700;text-align:center;color:var(--verde);}
+  .campo{margin-bottom:14px;}
+  .campo:last-child{margin-bottom:0;}
+
+  .chip-row{display:flex;gap:8px;}
+  .chip{flex:1;background:var(--oscuro);border:2px solid var(--claro);border-radius:10px;padding:12px 8px;text-align:center;color:var(--gris);font-size:12.5px;font-weight:600;cursor:pointer;line-height:1.35;}
+  .chip .chip-sub{display:block;font-size:9.5px;font-weight:400;opacity:0.75;margin-top:2px;}
+  .chip.selected{border-color:var(--dorado);color:var(--dorado);background:rgba(198,154,62,0.12);}
+  .chip.selected.verde-sel{border-color:var(--verde);color:var(--verde);background:rgba(79,157,110,0.12);}
+  .chip.selected.rojo-sel{border-color:var(--rojo);color:var(--rojo);background:rgba(193,80,63,0.12);}
+
+  .envio-detalle{margin-top:12px;padding-top:12px;border-top:1px dashed var(--claro);display:none;}
+  .envio-detalle.visible{display:block;}
+  .envio-costo-tercero{margin-top:12px;display:none;}
+  .envio-costo-tercero.visible{display:block;}
+
+  .resumen-venta{background:var(--oscuro);border:1px solid var(--claro);border-radius:12px;padding:14px;margin-bottom:14px;}
+  .rv-fila{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:var(--gris);}
+  .rv-fila.rv-final{border-top:1px solid var(--claro);margin-top:4px;padding-top:9px;font-size:15px;color:var(--texto);font-weight:700;}
+  .rv-fila.rv-final .rv-monto{font-family:'Fraunces',serif;font-size:22px;color:var(--verde);}
+  .rv-fila.rv-final .rv-monto.negativo{color:var(--rojo);}
+
+  .btn-grande{width:100%;background:var(--vino);border:none;border-radius:12px;padding:16px;color:white;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.3px;}
+  .btn-grande:active{opacity:0.8;}
+  .btn-secundario{width:100%;background:transparent;border:1px solid var(--claro);border-radius:12px;padding:14px;color:var(--gris);font-size:14px;font-weight:600;cursor:pointer;margin-top:10px;}
+  .btn-dorado{background:var(--dorado);color:#231a15;}
+  .btn-verde{background:var(--verde);color:#0f1a13;}
+
+  .movimiento{background:var(--medio);border-radius:12px;padding:13px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid var(--claro);}
+  .movimiento.venta{border-left-color:var(--verde);}
+  .movimiento.gasto{border-left-color:var(--rojo);}
+  .movimiento .info{flex:1;min-width:0;}
+  .movimiento .nombre-mov{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .movimiento .detalle-mov{font-size:11px;color:var(--gris);margin-top:2px;}
+  .movimiento .monto-mov{font-family:'Fraunces',serif;font-weight:700;font-size:19px;letter-spacing:0.2px;flex-shrink:0;margin-left:8px;}
+  .movimiento.venta .monto-mov{color:var(--verde);}
+  .movimiento.gasto .monto-mov{color:var(--rojo);}
+  .btn-eliminar{background:transparent;border:none;color:#6b6058;font-size:17px;cursor:pointer;padding:4px 6px;margin-left:4px;flex-shrink:0;}
+  .btn-eliminar:active{color:var(--rojo);}
+  .vacio-msg{text-align:center;color:var(--gris);font-size:13px;padding:30px 10px;}
+
+  .totales-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .total-card{background:var(--medio);border-radius:12px;padding:13px;text-align:center;border:1px solid var(--claro);}
+  .total-card .label{font-size:10px;color:var(--gris);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+  .total-card .valor{font-family:'Fraunces',serif;font-weight:700;font-size:23px;letter-spacing:0.2px;}
+  .total-card.vendido .valor{color:var(--texto);}
+  .total-card.ganancia .valor{color:var(--verde);}
+  .total-card.costo .valor{color:var(--rojo);}
+  .total-card.envios .valor{color:var(--dorado);}
+
+  .resumen-fila{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--claro);font-size:13.5px;}
+  .resumen-fila:last-child{border-bottom:none;}
+  .resumen-fila .concepto{color:var(--gris);}
+  .resumen-fila .monto{font-weight:700;}
+
+  .dia-card{background:var(--medio);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid var(--claro);cursor:pointer;}
+  .dia-card .dia-header{display:flex;justify-content:space-between;align-items:center;}
+  .dia-card .dia-fecha{font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--dorado);text-transform:capitalize;}
+  .dia-card .dia-ganancia{font-family:'Fraunces',serif;font-weight:700;font-size:19px;color:var(--verde);}
+  .dia-card .dia-detalle{font-size:11.5px;color:var(--gris);margin-top:6px;line-height:1.7;display:none;}
+  .dia-card.expandido .dia-detalle{display:block;}
+  .dia-card .dia-detalle span{color:var(--texto);font-weight:600;}
+
+  .pedido-card{background:var(--medio);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid var(--claro);border-left:4px solid var(--dorado);cursor:pointer;}
+  .pedido-card.hoy{border-left-color:var(--rojo);}
+  .pedido-card.atrasado{border-left-color:var(--rojo);background:rgba(193,80,63,0.08);}
+  .pedido-card .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .pedido-card .pc-desc{font-size:14px;font-weight:600;flex:1;}
+  .pedido-card .pc-fecha{font-size:11px;font-weight:700;color:var(--dorado);text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;text-align:right;}
+  .pedido-card.hoy .pc-fecha, .pedido-card.atrasado .pc-fecha{color:var(--rojo);}
+  .pedido-card .pc-info{font-size:11.5px;color:var(--gris);margin-top:6px;}
+  .pedido-card .pc-info span{color:var(--texto);font-weight:600;}
+  .pedido-card .pc-btns{display:flex;gap:8px;margin-top:10px;}
+  .pedido-card .pc-btn{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;}
+  .pedido-card .pc-btn-completar{background:var(--verde);color:#0f1a13;}
+  .pedido-card .pc-btn-borrar{background:transparent;border:1px solid var(--claro);color:var(--gris);}
+  .recap-box{background:var(--oscuro);border:1px solid var(--claro);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;color:var(--gris);line-height:1.9;}
+  .recap-box span{color:var(--texto);font-weight:600;}
+
+  .dist-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .dist-row label{font-size:12.5px;color:var(--gris);flex:1;}
+  .dist-row input{width:64px;background:var(--oscuro);border:1px solid var(--claro);border-radius:8px;padding:9px;color:var(--texto);font-size:14px;font-weight:700;text-align:center;outline:none;}
+  .dist-pct-total{text-align:center;font-size:11px;color:var(--gris);margin-top:2px;margin-bottom:14px;}
+  .dist-pct-total.ok{color:var(--verde);}
+  .dist-pct-total.bad{color:var(--rojo);}
+  .dist-card{border-radius:12px;padding:14px;margin-bottom:10px;text-align:center;border:2px solid var(--claro);}
+  .dist-card .dist-titulo{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;color:var(--gris);font-weight:700;}
+  .dist-card .dist-monto{font-family:'Fraunces',serif;font-weight:700;font-size:27px;}
+
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:300;align-items:flex-end;justify-content:center;}
+  .overlay.visible{display:flex;}
+  .modal{background:var(--medio);border-radius:18px 18px 0 0;padding:20px 18px 28px;width:100%;max-width:480px;border-top:3px solid var(--vino);}
+  .modal h2{font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:var(--dorado);margin-bottom:14px;}
+  .modal-btns{display:flex;gap:10px;margin-top:16px;}
+  .btn-cancelar{flex:1;background:transparent;border:1px solid var(--claro);border-radius:10px;padding:14px;color:var(--gris);font-size:14px;font-weight:600;cursor:pointer;}
+  .btn-confirmar{flex:2;background:var(--vino);border:none;border-radius:10px;padding:14px;color:white;font-size:14px;font-weight:700;cursor:pointer;}
+
+  .toast{position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--claro);color:var(--texto);padding:11px 20px;border-radius:24px;font-size:13px;font-weight:600;z-index:500;opacity:0;pointer-events:none;transition:all 0.25s;border:1px solid var(--dorado);}
+  .toast.visible{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  textarea.backup-area{width:100%;background:var(--oscuro);border:1px solid var(--claro);border-radius:10px;padding:12px;color:var(--gris);font-size:11px;font-family:monospace;min-height:110px;outline:none;resize:vertical;}
+  .switch-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
+  .switch-row .sw-label{font-size:13.5px;}
+  .switch-row .sw-desc{font-size:11px;color:var(--gris);margin-top:2px;}
+  .toggle{width:46px;height:26px;background:var(--claro);border-radius:13px;position:relative;cursor:pointer;flex-shrink:0;}
+  .toggle.on{background:var(--verde);}
+  .toggle .knob{position:absolute;top:2px;left:2px;width:22px;height:22px;background:white;border-radius:50%;transition:left 0.2s;}
+  .toggle.on .knob{left:22px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <span class="marca-icon">🌷</span>
+    <h1>Florería Sauco<small>Punto de venta</small></h1>
+  </div>
+  <div class="header-total">
+    <div class="header-total-label">Ganancia hoy</div>
+    <div class="header-total-monto" id="header-ganancia">$0</div>
+    <div class="header-fecha" id="header-fecha"></div>
+  </div>
+</header>
+
+<!-- ═══════════ VENTA ═══════════ -->
+<div class="seccion active" id="tab-venta">
+  <h2 class="titulo">Nuevo pedido</h2>
+  <div class="subt">Registra el ramo o arreglo, su costo y el envío si aplica</div>
+
+  <div class="card">
+    <div class="campo">
+      <label class="campo-label">Cliente / Descripción</label>
+      <input type="text" id="v-desc" placeholder="Ej: Ramo de rosas rojas — Ana">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Precio cobrado por el arreglo</label>
+      <input type="number" inputmode="decimal" class="monto" id="v-precio" placeholder="0" min="0" oninput="actualizarResumenVenta()">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Costo del arreglo (material o compra)</label>
+      <input type="number" inputmode="decimal" class="monto" id="v-costo" placeholder="0" min="0" oninput="actualizarResumenVenta()">
+    </div>
+    <div class="campo">
+      <label class="campo-label">¿De dónde salió el arreglo?</label>
+      <div class="chip-row">
+        <div class="chip selected" id="chip-tipo-material" onclick="selTipoArreglo('material')">🧵 Compré el material<span class="chip-sub">yo lo armé</span></div>
+        <div class="chip" id="chip-tipo-comprado" onclick="selTipoArreglo('comprado')">📦 Lo compré hecho<span class="chip-sub">ya armado</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🚚 Envío</h3>
+    <div class="chip-row">
+      <div class="chip selected" id="chip-envio-no" onclick="toggleEnvio(false)">Sin envío</div>
+      <div class="chip" id="chip-envio-si" onclick="toggleEnvio(true)">Con envío</div>
+    </div>
+
+    <div class="envio-detalle" id="envio-detalle">
+      <div class="campo">
+        <label class="campo-label">Costo de envío cobrado al cliente</label>
+        <input type="number" inputmode="decimal" class="monto" id="v-envio-cobrado" placeholder="0" min="0" oninput="actualizarResumenVenta()">
+      </div>
+      <div class="campo">
+        <label class="campo-label">¿Quién hace la entrega?</label>
+        <div class="chip-row">
+          <div class="chip selected" id="chip-envio-yo" onclick="selQuienEnvio(true)">🚴 Yo lo llevo<span class="chip-sub">el envío es ganancia</span></div>
+          <div class="chip" id="chip-envio-otro" onclick="selQuienEnvio(false)">🤝 Lo manda otra persona<span class="chip-sub">le pago a alguien</span></div>
+        </div>
+      </div>
+      <div class="envio-costo-tercero" id="envio-costo-tercero">
+        <label class="campo-label">¿Cuánto le pagas al repartidor?</label>
+        <input type="number" inputmode="decimal" class="monto" id="v-envio-costo" placeholder="0" min="0" oninput="actualizarResumenVenta()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Método de pago</h3>
+    <div class="chip-row">
+      <div class="chip selected" id="chip-metodo-efectivo" onclick="selMetodoVenta('efectivo')">💵 Efectivo</div>
+      <div class="chip" id="chip-metodo-tarjeta" onclick="selMetodoVenta('tarjeta')">💳 Tarjeta</div>
+      <div class="chip" id="chip-metodo-transferencia" onclick="selMetodoVenta('transferencia')">📲 Transfer.</div>
+    </div>
+  </div>
+
+  <div class="resumen-venta">
+    <div class="rv-fila"><span>Total cobrado al cliente</span><span id="rv-total">$0.00</span></div>
+    <div class="rv-fila"><span>Costo total</span><span id="rv-costo">$0.00</span></div>
+    <div class="rv-fila rv-final"><span>Ganancia neta</span><span class="rv-monto" id="rv-ganancia">$0.00</span></div>
+  </div>
+
+  <button class="btn-grande" onclick="guardarVenta()">💾 Guardar venta</button>
+</div>
+
+<!-- ═══════════ PEDIDOS PENDIENTES ═══════════ -->
+<div class="seccion" id="tab-pedidos">
+  <h2 class="titulo">Pedidos pendientes</h2>
+  <div class="subt">Para cuando te depositan pero aún no compras el material</div>
+
+  <div class="card">
+    <h3>➕ Nuevo pedido pendiente</h3>
+    <div class="campo">
+      <label class="campo-label">Cliente / Descripción</label>
+      <input type="text" id="p-desc" placeholder="Ej: Ramo de rosas — Ana">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Fecha de entrega</label>
+      <input type="date" id="p-fecha-entrega">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Precio acordado del arreglo</label>
+      <input type="number" inputmode="decimal" class="monto" id="p-precio" placeholder="0" min="0">
+    </div>
+    <div class="campo">
+      <label class="campo-label">¿Lleva envío?</label>
+      <div class="chip-row">
+        <div class="chip selected" id="chip-p-envio-no" onclick="toggleEnvioPedido(false)">Sin envío</div>
+        <div class="chip" id="chip-p-envio-si" onclick="toggleEnvioPedido(true)">Con envío</div>
+      </div>
+      <div class="campo" id="p-envio-cobrado-wrap" style="display:none;margin-top:12px;">
+        <label class="campo-label">Costo de envío cobrado al cliente</label>
+        <input type="number" inputmode="decimal" class="monto" id="p-envio-cobrado" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="campo">
+      <label class="campo-label">¿Te depositaron algo ya?</label>
+      <div class="chip-row">
+        <div class="chip selected" id="chip-p-anticipo-no" onclick="toggleAnticipoPedido(false)">No, nada aún</div>
+        <div class="chip" id="chip-p-anticipo-si" onclick="toggleAnticipoPedido(true)">Sí, me depositó</div>
+      </div>
+      <div id="p-anticipo-wrap" style="display:none;margin-top:12px;">
+        <div class="campo">
+          <label class="campo-label">Monto del anticipo</label>
+          <input type="number" inputmode="decimal" class="monto" id="p-anticipo-monto" placeholder="0" min="0">
+        </div>
+        <label class="campo-label">¿Cómo lo pagó?</label>
+        <div class="chip-row">
+          <div class="chip selected" id="chip-p-ant-efectivo" onclick="selMetodoAnticipo('efectivo')">💵 Efectivo</div>
+          <div class="chip" id="chip-p-ant-tarjeta" onclick="selMetodoAnticipo('tarjeta')">💳 Tarjeta</div>
+          <div class="chip" id="chip-p-ant-transferencia" onclick="selMetodoAnticipo('transferencia')">📲 Transfer.</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-grande" style="margin-top:4px;" onclick="guardarPedido()">📌 Guardar pedido pendiente</button>
+  </div>
+
+  <div class="subt" style="margin-top:4px;">Pedidos en espera — toca para completar</div>
+  <div id="lista-pedidos"></div>
+</div>
+
+<!-- ═══════════ REGISTRO ═══════════ -->
+<div class="seccion" id="tab-registro">
+  <h2 class="titulo">Registro de hoy</h2>
+  <div class="subt">Ventas y gastos del día — toca el bote 🗑️ para borrar</div>
+  <button class="btn-secundario" onclick="abrirGasto()">➕ Agregar gasto</button>
+  <div style="margin-top:14px;" id="lista-registro"></div>
+</div>
+
+<!-- ═══════════ RESUMEN ═══════════ -->
+<div class="seccion" id="tab-resumen">
+  <h2 class="titulo">Resumen del día</h2>
+  <div class="subt" id="resumen-fecha"></div>
+
+  <div class="totales-top">
+    <div class="total-card vendido"><div class="label">Total vendido</div><div class="valor" id="res-vendido">$0</div></div>
+    <div class="total-card costo"><div class="label">Costos + gastos</div><div class="valor" id="res-costos">$0</div></div>
+    <div class="total-card ganancia"><div class="label">Ganancia neta</div><div class="valor" id="res-ganancia">$0</div></div>
+    <div class="total-card envios"><div class="label">Ganancia en envíos</div><div class="valor" id="res-envios">$0</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Por método de pago</h3>
+    <div class="resumen-fila"><span class="concepto">💵 Efectivo</span><span class="monto" id="res-efectivo">$0.00</span></div>
+    <div class="resumen-fila"><span class="concepto">💳 Tarjeta</span><span class="monto" id="res-tarjeta">$0.00</span></div>
+    <div class="resumen-fila"><span class="concepto">📲 Transferencia</span><span class="monto" id="res-transferencia">$0.00</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Detalle</h3>
+    <div class="resumen-fila"><span class="concepto">Pedidos vendidos</span><span class="monto" id="res-num-ventas">0</span></div>
+    <div class="resumen-fila"><span class="concepto">Costo de arreglos</span><span class="monto" id="res-costo-arreglos">$0.00</span></div>
+    <div class="resumen-fila"><span class="concepto">Pagado a repartidores</span><span class="monto" id="res-costo-envios">$0.00</span></div>
+    <div class="resumen-fila"><span class="concepto">Gastos generales</span><span class="monto" id="res-gastos">$0.00</span></div>
+  </div>
+
+  <button class="btn-grande btn-verde" onclick="cerrarDia()">📦 Cerrar día y archivar</button>
+</div>
+
+<!-- ═══════════ MÁS (Historial / Distribución / Respaldo) ═══════════ -->
+<div class="seccion" id="tab-mas">
+  <div class="submenu">
+    <div class="sub-item active" id="sub-historial" onclick="cambiarSubtab('historial')">Historial</div>
+    <div class="sub-item" id="sub-distribucion" onclick="cambiarSubtab('distribucion')">Distribución</div>
+    <div class="sub-item" id="sub-respaldo" onclick="cambiarSubtab('respaldo')">Respaldo</div>
+  </div>
+
+  <div class="subtab active" id="subtab-historial" style="padding-top:14px;">
+    <div class="subt">Días cerrados anteriormente</div>
+    <div id="lista-historial"></div>
+  </div>
+
+  <div class="subtab" id="subtab-distribucion" style="padding-top:14px;">
+    <div class="subt">Reparte la ganancia acumulada que aún no has retirado</div>
+    <div class="card">
+      <h3>Porcentajes</h3>
+      <div class="dist-row"><label>💰 Sueldo para ti</label><input type="number" id="pct-sueldo" min="0" max="100" oninput="renderDistribucion()"></div>
+      <div class="dist-row"><label>🌱 Reinversión (material, inventario)</label><input type="number" id="pct-inversion" min="0" max="100" oninput="renderDistribucion()"></div>
+      <div class="dist-row"><label>🛡️ Ahorro / colchón</label><input type="number" id="pct-ahorro" min="0" max="100" oninput="renderDistribucion()"></div>
+      <div class="dist-pct-total" id="dist-pct-total"></div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <div style="font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:0.5px;">Ganancia disponible para repartir</div>
+      <div style="font-family:'Fraunces',serif;font-weight:700;font-size:32px;color:var(--verde);" id="dist-disponible">$0</div>
+    </div>
+
+    <div class="dist-card"><div class="dist-titulo">Sueldo</div><div class="dist-monto" id="dist-monto-sueldo" style="color:var(--dorado);">$0</div></div>
+    <div class="dist-card"><div class="dist-titulo">Reinversión</div><div class="dist-monto" id="dist-monto-inversion" style="color:var(--hoja);">$0</div></div>
+    <div class="dist-card"><div class="dist-titulo">Ahorro</div><div class="dist-monto" id="dist-monto-ahorro" style="color:var(--verde);">$0</div></div>
+
+    <button class="btn-grande" onclick="repartirGanancia()">✅ Marcar como repartida</button>
+    <div class="subt" style="margin-top:16px;">Repartos anteriores</div>
+    <div id="lista-repartos"></div>
+  </div>
+
+  <div class="subtab" id="subtab-respaldo" style="padding-top:14px;">
+    <div class="card">
+      <div class="switch-row">
+        <div><div class="sw-label">☀️ Modo claro</div><div class="sw-desc">Alto contraste para usar afuera</div></div>
+        <div class="toggle" id="toggle-modo-claro" onclick="toggleModoClaro()"><div class="knob"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Exportar respaldo</h3>
+      <div class="subt" style="margin-bottom:10px;">Descarga un archivo con toda tu información</div>
+      <button class="btn-secundario btn-dorado" style="color:#231a15;" onclick="exportarBackup()">⬇️ Descargar respaldo</button>
+    </div>
+    <div class="card">
+      <h3>Restaurar respaldo</h3>
+      <div class="subt" style="margin-bottom:8px;">Pega aquí el contenido de un archivo de respaldo</div>
+      <textarea class="backup-area" id="backup-textarea" placeholder="Pega aquí el JSON del respaldo..."></textarea>
+      <button class="btn-secundario" style="margin-top:10px;" onclick="importarBackup()">⬆️ Restaurar desde el texto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GASTO -->
+<div class="overlay" id="overlay-gasto" onclick="if(event.target===this) cerrarGasto()">
+  <div class="modal">
+    <h2>💸 Nuevo gasto</h2>
+    <div class="campo">
+      <label class="campo-label">Concepto</label>
+      <input type="text" id="g-concepto" placeholder="Ej: Gasolina, floreros, listón...">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Monto</label>
+      <input type="number" inputmode="decimal" class="monto" id="g-monto" placeholder="0" min="0">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancelar" onclick="cerrarGasto()">Cancelar</button>
+      <button class="btn-confirmar" onclick="confirmarGasto()">Guardar gasto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMPLETAR PEDIDO -->
+<div class="overlay" id="overlay-completar" onclick="if(event.target===this) cerrarCompletar()">
+  <div class="modal" style="max-height:88vh;overflow-y:auto;">
+    <h2>🌸 Completar pedido</h2>
+    <div class="recap-box" id="completar-recap"></div>
+
+    <div class="campo">
+      <label class="campo-label">Costo real del arreglo</label>
+      <input type="number" inputmode="decimal" class="monto" id="c-costo" placeholder="0" min="0" oninput="actualizarResumenCompletar()">
+    </div>
+    <div class="campo">
+      <label class="campo-label">¿De dónde salió el arreglo?</label>
+      <div class="chip-row">
+        <div class="chip selected" id="chip-c-tipo-material" onclick="selTipoArregloComp('material')">🧵 Compré material</div>
+        <div class="chip" id="chip-c-tipo-comprado" onclick="selTipoArregloComp('comprado')">📦 Lo compré hecho</div>
+      </div>
+    </div>
+
+    <div id="completar-envio-wrap" style="display:none;">
+      <div class="campo">
+        <label class="campo-label">¿Quién hace la entrega?</label>
+        <div class="chip-row">
+          <div class="chip selected" id="chip-c-envio-yo" onclick="selQuienEnvioComp(true)">🚴 Yo lo llevo</div>
+          <div class="chip" id="chip-c-envio-otro" onclick="selQuienEnvioComp(false)">🤝 Lo manda otro</div>
+        </div>
+      </div>
+      <div class="campo" id="c-envio-costo-wrap" style="display:none;">
+        <label class="campo-label">¿Cuánto le pagas al repartidor?</label>
+        <input type="number" inputmode="decimal" class="monto" id="c-envio-costo" placeholder="0" min="0" oninput="actualizarResumenCompletar()">
+      </div>
+    </div>
+
+    <div id="completar-saldo-wrap" style="display:none;">
+      <div class="campo">
+        <label class="campo-label">Saldo pendiente por cobrar: <span id="c-saldo-monto" style="color:var(--dorado);"></span></label>
+        <div class="chip-row">
+          <div class="chip selected" id="chip-c-saldo-efectivo" onclick="selMetodoSaldo('efectivo')">💵 Efectivo</div>
+          <div class="chip" id="chip-c-saldo-tarjeta" onclick="selMetodoSaldo('tarjeta')">💳 Tarjeta</div>
+          <div class="chip" id="chip-c-saldo-transferencia" onclick="selMetodoSaldo('transferencia')">📲 Transfer.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="resumen-venta">
+      <div class="rv-fila"><span>Total del pedido</span><span id="c-rv-total">$0.00</span></div>
+      <div class="rv-fila"><span>Costo total</span><span id="c-rv-costo">$0.00</span></div>
+      <div class="rv-fila rv-final"><span>Ganancia neta</span><span class="rv-monto" id="c-rv-ganancia">$0.00</span></div>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-cancelar" onclick="cerrarCompletar()">Cancelar</button>
+      <button class="btn-confirmar" onclick="confirmarCompletarPedido()">✅ Completar venta</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav">
+  <div class="nav-item active" id="nav-venta" onclick="cambiarNavTab('venta')">
+    <div class="nav-icon">🌷</div><div class="nav-label">Venta</div>
+  </div>
+  <div class="nav-item" id="nav-pedidos" onclick="cambiarNavTab('pedidos')">
+    <div class="nav-icon">🗓️</div><div class="nav-label">Pedidos</div>
+    <div class="nav-badge" id="badge-pedidos"></div>
+  </div>
+  <div class="nav-item" id="nav-registro" onclick="cambiarNavTab('registro')">
+    <div class="nav-icon">📋</div><div class="nav-label">Registro</div>
+    <div class="nav-badge" id="badge-registro"></div>
+  </div>
+  <div class="nav-item" id="nav-resumen" onclick="cambiarNavTab('resumen')">
+    <div class="nav-icon">📊</div><div class="nav-label">Resumen</div>
+  </div>
+  <div class="nav-item" id="nav-mas" onclick="cambiarNavTab('mas')">
+    <div class="nav-icon">⚙️</div><div class="nav-label">Más</div>
+  </div>
+</nav>
+
+<script>
+  // ═══════════════════════════════════════════════════
+  // ESTADO
+  // ═══════════════════════════════════════════════════
+  function fechaHoyStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function fechaLabel(fechaStr) {
+    const [y,m,d] = fechaStr.split('-').map(Number);
+    const dt = new Date(y, m-1, d);
+    return dt.toLocaleDateString('es-MX', {weekday:'long', day:'numeric', month:'long'});
+  }
+  function fmt(n) {
+    n = n || 0;
+    return '$' + n.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function fmt0(n) {
+    n = Math.round(n || 0);
+    return '$' + n.toLocaleString('es-MX');
+  }
+
+  let hoy = cargarJSON('sauco_hoy', null);
+  let historial = cargarJSON('sauco_historial', []);
+  let distConfig = cargarJSON('sauco_dist', {sueldo:50, inversion:30, ahorro:20});
+  let gananciaRepartida = cargarJSON('sauco_ganancia_repartida', 0);
+  let repartos = cargarJSON('sauco_repartos', []);
+  let pedidosPendientes = cargarJSON('sauco_pedidos', []);
+
+  function cargarJSON(key, def) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : def;
+    } catch(e) { return def; }
+  }
+  function guardarHoy() { localStorage.setItem('sauco_hoy', JSON.stringify(hoy)); }
+  function guardarHistorial() { localStorage.setItem('sauco_historial', JSON.stringify(historial)); }
+  function guardarDist() { localStorage.setItem('sauco_dist', JSON.stringify(distConfig)); }
+  function guardarGananciaRepartida() { localStorage.setItem('sauco_ganancia_repartida', JSON.stringify(gananciaRepartida)); }
+  function guardarRepartos() { localStorage.setItem('sauco_repartos', JSON.stringify(repartos)); }
+  function guardarPedidosPendientes() { localStorage.setItem('sauco_pedidos', JSON.stringify(pedidosPendientes)); }
+
+  function fechaLabelCorta(fechaStr) {
+    const [y,m,d] = fechaStr.split('-').map(Number);
+    const dt = new Date(y, m-1, d);
+    return dt.toLocaleDateString('es-MX', {day:'numeric', month:'short'});
+  }
+  function diasEntre(a, b) {
+    const [ay,am,ad] = a.split('-').map(Number);
+    const [by,bm,bd] = b.split('-').map(Number);
+    const da = new Date(ay, am-1, ad);
+    const db = new Date(by, bm-1, bd);
+    return Math.round((db - da) / 86400000);
+  }
+
+  function calcularResumenDia(dia) {
+    let totalVendido = 0, costoArreglos = 0, costoEnvios = 0, gananciaEnvios = 0;
+    let efectivo = 0, tarjeta = 0, transferencia = 0;
+    dia.ventas.forEach(v => {
+      totalVendido += v.totalCobrado;
+      costoArreglos += v.costoArreglo;
+      if (v.tieneEnvio) {
+        if (!v.envioPropio) costoEnvios += v.costoEnvioTercero;
+        gananciaEnvios += v.envioCobrado - (v.envioPropio ? 0 : v.costoEnvioTercero);
+      }
+      const pagos = (v.pagos && v.pagos.length) ? v.pagos : [{monto: v.totalCobrado, metodo: v.metodoPago}];
+      pagos.forEach(p => {
+        if (p.metodo === 'efectivo') efectivo += p.monto;
+        else if (p.metodo === 'tarjeta') tarjeta += p.monto;
+        else if (p.metodo === 'transferencia') transferencia += p.monto;
+      });
+    });
+    const totalGastos = dia.gastos.reduce((s,g) => s + g.monto, 0);
+    const gananciaBruta = totalVendido - costoArreglos - costoEnvios;
+    const gananciaNeta = gananciaBruta - totalGastos;
+    return { totalVendido, costoArreglos, costoEnvios, gananciaEnvios, totalGastos, gananciaNeta, efectivo, tarjeta, transferencia, numVentas: dia.ventas.length };
+  }
+
+  function inicializarDia() {
+    const fh = fechaHoyStr();
+    if (!hoy) {
+      hoy = { fecha: fh, ventas: [], gastos: [] };
+      guardarHoy();
+      return;
+    }
+    if (hoy.fecha !== fh) {
+      if (hoy.ventas.length || hoy.gastos.length) {
+        const r = calcularResumenDia(hoy);
+        historial.push(Object.assign({fecha: hoy.fecha, ventas: hoy.ventas, gastos: hoy.gastos}, r));
+        guardarHistorial();
+      }
+      hoy = { fecha: fh, ventas: [], gastos: [] };
+      guardarHoy();
+    }
+  }
+
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('visible');
+    clearTimeout(window._toastTimeout);
+    window._toastTimeout = setTimeout(() => t.classList.remove('visible'), 2200);
+  }
+
+  // ═══════════════════════════════════════════════════
+  // NAVEGACIÓN
+  // ═══════════════════════════════════════════════════
+  function cambiarNavTab(tab) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.seccion').forEach(s => s.classList.remove('active'));
+    document.getElementById('nav-' + tab).classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'pedidos') renderPedidos();
+    if (tab === 'registro') renderRegistro();
+    if (tab === 'resumen') renderResumen();
+    if (tab === 'mas') { renderHistorial(); renderDistribucion(); }
+  }
+  function cambiarSubtab(sub) {
+    document.querySelectorAll('.sub-item').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.subtab').forEach(s => s.classList.remove('active'));
+    document.getElementById('sub-' + sub).classList.add('active');
+    document.getElementById('subtab-' + sub).classList.add('active');
+  }
+
+  // ═══════════════════════════════════════════════════
+  // FORMULARIO DE VENTA
+  // ═══════════════════════════════════════════════════
+  let tipoArreglo = 'material';
+  let tieneEnvio = false;
+  let envioPropio = true;
+  let metodoPago = 'efectivo';
+
+  function selTipoArreglo(t) {
+    tipoArreglo = t;
+    document.getElementById('chip-tipo-material').classList.toggle('selected', t==='material');
+    document.getElementById('chip-tipo-comprado').classList.toggle('selected', t==='comprado');
+  }
+  function toggleEnvio(b) {
+    tieneEnvio = b;
+    document.getElementById('chip-envio-no').classList.toggle('selected', !b);
+    document.getElementById('chip-envio-si').classList.toggle('selected', b);
+    document.getElementById('envio-detalle').classList.toggle('visible', b);
+    actualizarResumenVenta();
+  }
+  function selQuienEnvio(propio) {
+    envioPropio = propio;
+    document.getElementById('chip-envio-yo').classList.toggle('selected', propio);
+    document.getElementById('chip-envio-otro').classList.toggle('selected', !propio);
+    document.getElementById('envio-costo-tercero').classList.toggle('visible', !propio);
+    actualizarResumenVenta();
+  }
+  function selMetodoVenta(m) {
+    metodoPago = m;
+    ['efectivo','tarjeta','transferencia'].forEach(x => {
+      document.getElementById('chip-metodo-' + x).classList.toggle('selected', x===m);
+    });
+  }
+
+  function leerVentaForm() {
+    const precio = parseFloat(document.getElementById('v-precio').value) || 0;
+    const costo = parseFloat(document.getElementById('v-costo').value) || 0;
+    const envioCobrado = tieneEnvio ? (parseFloat(document.getElementById('v-envio-cobrado').value) || 0) : 0;
+    const costoEnvioTercero = (tieneEnvio && !envioPropio) ? (parseFloat(document.getElementById('v-envio-costo').value) || 0) : 0;
+    const totalCobrado = precio + envioCobrado;
+    const costoTotal = costo + costoEnvioTercero;
+    const ganancia = totalCobrado - costoTotal;
+    return { precio, costo, envioCobrado, costoEnvioTercero, totalCobrado, costoTotal, ganancia };
+  }
+
+  function actualizarResumenVenta() {
+    const r = leerVentaForm();
+    document.getElementById('rv-total').textContent = fmt(r.totalCobrado);
+    document.getElementById('rv-costo').textContent = fmt(r.costoTotal);
+    const gEl = document.getElementById('rv-ganancia');
+    gEl.textContent = fmt(r.ganancia);
+    gEl.classList.toggle('negativo', r.ganancia < 0);
+  }
+
+  function guardarVenta() {
+    const r = leerVentaForm();
+    if (r.precio <= 0) { mostrarToast('⚠️ Ingresa el precio del arreglo'); return; }
+    const desc = document.getElementById('v-desc').value.trim() || 'Pedido sin descripción';
+    inicializarDia();
+    hoy.ventas.push({
+      id: Date.now(),
+      ts: new Date().toISOString(),
+      hora: new Date().toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'}),
+      descripcion: desc,
+      tipoArreglo,
+      precioArreglo: r.precio,
+      costoArreglo: r.costo,
+      tieneEnvio,
+      envioCobrado: r.envioCobrado,
+      envioPropio,
+      costoEnvioTercero: r.costoEnvioTercero,
+      metodoPago,
+      pagos: [{monto: r.totalCobrado, metodo: metodoPago}],
+      totalCobrado: r.totalCobrado,
+      costoTotal: r.costoTotal,
+      ganancia: r.ganancia
+    });
+    guardarHoy();
+    mostrarToast('✅ Venta guardada — ganancia ' + fmt(r.ganancia));
+    limpiarFormVenta();
+    actualizarHeaderTotal();
+    actualizarBadgeRegistro();
+  }
+
+  function limpiarFormVenta() {
+    document.getElementById('v-desc').value = '';
+    document.getElementById('v-precio').value = '';
+    document.getElementById('v-costo').value = '';
+    document.getElementById('v-envio-cobrado').value = '';
+    document.getElementById('v-envio-costo').value = '';
+    selTipoArreglo('material');
+    toggleEnvio(false);
+    selQuienEnvio(true);
+    selMetodoVenta('efectivo');
+    actualizarResumenVenta();
+  }
+
+  // ═══════════════════════════════════════════════════
+  // PEDIDOS PENDIENTES
+  // ═══════════════════════════════════════════════════
+  let tieneEnvioPedidoForm = false;
+  let tieneAnticipoPedidoForm = false;
+  let metodoAnticipoForm = 'efectivo';
+
+  function toggleEnvioPedido(b) {
+    tieneEnvioPedidoForm = b;
+    document.getElementById('chip-p-envio-no').classList.toggle('selected', !b);
+    document.getElementById('chip-p-envio-si').classList.toggle('selected', b);
+    document.getElementById('p-envio-cobrado-wrap').style.display = b ? 'block' : 'none';
+  }
+  function toggleAnticipoPedido(b) {
+    tieneAnticipoPedidoForm = b;
+    document.getElementById('chip-p-anticipo-no').classList.toggle('selected', !b);
+    document.getElementById('chip-p-anticipo-si').classList.toggle('selected', b);
+    document.getElementById('p-anticipo-wrap').style.display = b ? 'block' : 'none';
+  }
+  function selMetodoAnticipo(m) {
+    metodoAnticipoForm = m;
+    ['efectivo','tarjeta','transferencia'].forEach(x => {
+      document.getElementById('chip-p-ant-' + x).classList.toggle('selected', x===m);
+    });
+  }
+
+  function guardarPedido() {
+    const desc = document.getElementById('p-desc').value.trim();
+    const fechaEntrega = document.getElementById('p-fecha-entrega').value;
+    const precio = parseFloat(document.getElementById('p-precio').value) || 0;
+    if (!desc) { mostrarToast('⚠️ Escribe cliente o descripción'); return; }
+    if (!fechaEntrega) { mostrarToast('⚠️ Elige la fecha de entrega'); return; }
+    if (precio <= 0) { mostrarToast('⚠️ Ingresa el precio acordado'); return; }
+    const envioCobrado = tieneEnvioPedidoForm ? (parseFloat(document.getElementById('p-envio-cobrado').value) || 0) : 0;
+    const anticipoMonto = tieneAnticipoPedidoForm ? (parseFloat(document.getElementById('p-anticipo-monto').value) || 0) : 0;
+
+    pedidosPendientes.push({
+      id: Date.now(),
+      ts: new Date().toISOString(),
+      descripcion: desc,
+      fechaEntrega,
+      precio,
+      tieneEnvio: tieneEnvioPedidoForm,
+      envioCobrado,
+      anticipoMonto,
+      anticipoMetodo: anticipoMonto > 0 ? metodoAnticipoForm : null
+    });
+    guardarPedidosPendientes();
+    mostrarToast('📌 Pedido guardado para el ' + fechaLabelCorta(fechaEntrega));
+    limpiarFormPedido();
+    renderPedidos();
+    actualizarBadgePedidos();
+  }
+
+  function limpiarFormPedido() {
+    document.getElementById('p-desc').value = '';
+    document.getElementById('p-fecha-entrega').value = '';
+    document.getElementById('p-precio').value = '';
+    document.getElementById('p-envio-cobrado').value = '';
+    document.getElementById('p-anticipo-monto').value = '';
+    toggleEnvioPedido(false);
+    toggleAnticipoPedido(false);
+    selMetodoAnticipo('efectivo');
+  }
+
+  function renderPedidos() {
+    const cont = document.getElementById('lista-pedidos');
+    if (!pedidosPendientes.length) {
+      cont.innerHTML = '<div class="vacio-msg">No tienes pedidos pendientes 🌼</div>';
+      return;
+    }
+    const ordenado = [...pedidosPendientes].sort((a,b) => a.fechaEntrega.localeCompare(b.fechaEntrega));
+    const hoyStr = fechaHoyStr();
+    cont.innerHTML = ordenado.map(p => {
+      const dias = diasEntre(hoyStr, p.fechaEntrega);
+      let claseCard = '', etiqueta = '';
+      if (dias < 0) { claseCard = 'atrasado'; etiqueta = 'Atrasado ' + Math.abs(dias) + 'd'; }
+      else if (dias === 0) { claseCard = 'hoy'; etiqueta = '¡Hoy!'; }
+      else if (dias === 1) { etiqueta = 'Mañana'; }
+      else { etiqueta = 'En ' + dias + 'd'; }
+      const saldo = p.precio + p.envioCobrado - (p.anticipoMonto || 0);
+      return `<div class="pedido-card ${claseCard}">
+        <div class="pc-top" onclick="abrirCompletar(${p.id})">
+          <div class="pc-desc">${escapeHtml(p.descripcion)}</div>
+          <div class="pc-fecha">${etiqueta}<br>${fechaLabelCorta(p.fechaEntrega)}</div>
+        </div>
+        <div class="pc-info" onclick="abrirCompletar(${p.id})">
+          Precio: <span>${fmt(p.precio)}</span>${p.tieneEnvio ? ' + envío ' + fmt(p.envioCobrado) : ''}
+          ${p.anticipoMonto > 0 ? ' · Anticipo: <span>' + fmt(p.anticipoMonto) + '</span>' : ''}
+          · Saldo: <span>${fmt(saldo)}</span>
+        </div>
+        <div class="pc-btns">
+          <div class="pc-btn pc-btn-completar" onclick="abrirCompletar(${p.id})">✅ Completar</div>
+          <div class="pc-btn pc-btn-borrar" onclick="eliminarPedido(${p.id})">🗑️</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function eliminarPedido(id) {
+    if (!confirm('¿Borrar este pedido pendiente?')) return;
+    pedidosPendientes = pedidosPendientes.filter(p => p.id !== id);
+    guardarPedidosPendientes();
+    renderPedidos();
+    actualizarBadgePedidos();
+    mostrarToast('Pedido eliminado');
+  }
+
+  function actualizarBadgePedidos() {
+    const badge = document.getElementById('badge-pedidos');
+    const total = pedidosPendientes.length;
+    if (total > 0) {
+      badge.textContent = total;
+      badge.classList.add('visible');
+      const hoyStr = fechaHoyStr();
+      const urgente = pedidosPendientes.some(p => diasEntre(hoyStr, p.fechaEntrega) <= 0);
+      badge.style.background = urgente ? 'var(--rojo)' : 'var(--dorado)';
+    } else {
+      badge.classList.remove('visible');
+    }
+  }
+
+  // ── Completar pedido (modal) ──
+  let pedidoActualId = null;
+  let tipoArregloComp = 'material';
+  let envioPropioComp = true;
+  let metodoSaldoComp = 'efectivo';
+
+  function selTipoArregloComp(t) {
+    tipoArregloComp = t;
+    document.getElementById('chip-c-tipo-material').classList.toggle('selected', t==='material');
+    document.getElementById('chip-c-tipo-comprado').classList.toggle('selected', t==='comprado');
+  }
+  function selQuienEnvioComp(propio) {
+    envioPropioComp = propio;
+    document.getElementById('chip-c-envio-yo').classList.toggle('selected', propio);
+    document.getElementById('chip-c-envio-otro').classList.toggle('selected', !propio);
+    document.getElementById('c-envio-costo-wrap').style.display = propio ? 'none' : 'block';
+    actualizarResumenCompletar();
+  }
+  function selMetodoSaldo(m) {
+    metodoSaldoComp = m;
+    ['efectivo','tarjeta','transferencia'].forEach(x => {
+      document.getElementById('chip-c-saldo-' + x).classList.toggle('selected', x===m);
+    });
+  }
+
+  function abrirCompletar(id) {
+    const p = pedidosPendientes.find(x => x.id === id);
+    if (!p) return;
+    pedidoActualId = id;
+    document.getElementById('c-costo').value = '';
+    document.getElementById('c-envio-costo').value = '';
+    selTipoArregloComp('material');
+    document.getElementById('completar-envio-wrap').style.display = p.tieneEnvio ? 'block' : 'none';
+    selQuienEnvioComp(true);
+
+    const saldo = p.precio + p.envioCobrado - (p.anticipoMonto || 0);
+    document.getElementById('completar-saldo-wrap').style.display = saldo > 0.004 ? 'block' : 'none';
+    document.getElementById('c-saldo-monto').textContent = fmt(saldo);
+    selMetodoSaldo('efectivo');
+
+    let recap = `Cliente: <span>${escapeHtml(p.descripcion)}</span><br>Entrega: <span>${fechaLabel(p.fechaEntrega)}</span><br>Precio acordado: <span>${fmt(p.precio)}</span>`;
+    if (p.tieneEnvio) recap += `<br>Envío cobrado: <span>${fmt(p.envioCobrado)}</span>`;
+    if (p.anticipoMonto > 0) recap += `<br>Anticipo recibido: <span>${fmt(p.anticipoMonto)} (${capitaliza(p.anticipoMetodo)})</span>`;
+    document.getElementById('completar-recap').innerHTML = recap;
+
+    actualizarResumenCompletar();
+    document.getElementById('overlay-completar').classList.add('visible');
+  }
+  function cerrarCompletar() {
+    document.getElementById('overlay-completar').classList.remove('visible');
+    pedidoActualId = null;
+  }
+
+  function actualizarResumenCompletar() {
+    const p = pedidosPendientes.find(x => x.id === pedidoActualId);
+    if (!p) return;
+    const costo = parseFloat(document.getElementById('c-costo').value) || 0;
+    const costoEnvioTercero = (p.tieneEnvio && !envioPropioComp) ? (parseFloat(document.getElementById('c-envio-costo').value) || 0) : 0;
+    const totalCobrado = p.precio + (p.tieneEnvio ? p.envioCobrado : 0);
+    const costoTotal = costo + costoEnvioTercero;
+    const ganancia = totalCobrado - costoTotal;
+    document.getElementById('c-rv-total').textContent = fmt(totalCobrado);
+    document.getElementById('c-rv-costo').textContent = fmt(costoTotal);
+    const gEl = document.getElementById('c-rv-ganancia');
+    gEl.textContent = fmt(ganancia);
+    gEl.classList.toggle('negativo', ganancia < 0);
+  }
+
+  function confirmarCompletarPedido() {
+    const p = pedidosPendientes.find(x => x.id === pedidoActualId);
+    if (!p) return;
+    if (document.getElementById('c-costo').value === '') { mostrarToast('⚠️ Ingresa el costo del arreglo'); return; }
+    const costo = parseFloat(document.getElementById('c-costo').value) || 0;
+    const costoEnvioTercero = (p.tieneEnvio && !envioPropioComp) ? (parseFloat(document.getElementById('c-envio-costo').value) || 0) : 0;
+    const totalCobrado = p.precio + (p.tieneEnvio ? p.envioCobrado : 0);
+    const costoTotal = costo + costoEnvioTercero;
+    const ganancia = totalCobrado - costoTotal;
+
+    const anticipo = p.anticipoMonto || 0;
+    const saldo = totalCobrado - anticipo;
+    const pagos = [];
+    if (anticipo > 0) pagos.push({monto: anticipo, metodo: p.anticipoMetodo});
+    if (saldo > 0.004) pagos.push({monto: saldo, metodo: metodoSaldoComp});
+    if (!pagos.length) pagos.push({monto: totalCobrado, metodo: 'efectivo'});
+
+    inicializarDia();
+    hoy.ventas.push({
+      id: Date.now(),
+      ts: new Date().toISOString(),
+      hora: new Date().toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'}),
+      descripcion: p.descripcion + ' · pedido ' + fechaLabelCorta(p.fechaEntrega),
+      tipoArreglo: tipoArregloComp,
+      precioArreglo: p.precio,
+      costoArreglo: costo,
+      tieneEnvio: p.tieneEnvio,
+      envioCobrado: p.tieneEnvio ? p.envioCobrado : 0,
+      envioPropio: envioPropioComp,
+      costoEnvioTercero,
+      metodoPago: pagos[pagos.length - 1].metodo,
+      pagos,
+      totalCobrado,
+      costoTotal,
+      ganancia
+    });
+    guardarHoy();
+
+    pedidosPendientes = pedidosPendientes.filter(x => x.id !== p.id);
+    guardarPedidosPendientes();
+
+    cerrarCompletar();
+    mostrarToast('✅ Pedido completado — ganancia ' + fmt(ganancia));
+    actualizarHeaderTotal();
+    actualizarBadgeRegistro();
+    actualizarBadgePedidos();
+    renderPedidos();
+  }
+
+  // ═══════════════════════════════════════════════════
+  // GASTOS
+  // ═══════════════════════════════════════════════════
+  function abrirGasto() {
+    document.getElementById('g-concepto').value = '';
+    document.getElementById('g-monto').value = '';
+    document.getElementById('overlay-gasto').classList.add('visible');
+  }
+  function cerrarGasto() { document.getElementById('overlay-gasto').classList.remove('visible'); }
+  function confirmarGasto() {
+    const concepto = document.getElementById('g-concepto').value.trim();
+    const monto = parseFloat(document.getElementById('g-monto').value) || 0;
+    if (!concepto) { mostrarToast('⚠️ Escribe el concepto'); return; }
+    if (monto <= 0) { mostrarToast('⚠️ Ingresa el monto'); return; }
+    inicializarDia();
+    hoy.gastos.push({ id: Date.now(), ts: new Date().toISOString(), hora: new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}), concepto, monto });
+    guardarHoy();
+    cerrarGasto();
+    mostrarToast('💸 Gasto registrado');
+    actualizarHeaderTotal();
+    actualizarBadgeRegistro();
+    renderRegistro();
+  }
+
+  // ═══════════════════════════════════════════════════
+  // REGISTRO DE HOY
+  // ═══════════════════════════════════════════════════
+  function renderRegistro() {
+    const cont = document.getElementById('lista-registro');
+    const items = [
+      ...hoy.ventas.map(v => ({...v, _tipo:'venta'})),
+      ...hoy.gastos.map(g => ({...g, _tipo:'gasto'}))
+    ].sort((a,b) => new Date(b.ts) - new Date(a.ts));
+
+    if (!items.length) {
+      cont.innerHTML = '<div class="vacio-msg">Todavía no hay ventas ni gastos hoy 🌱</div>';
+      return;
+    }
+    cont.innerHTML = items.map(it => {
+      if (it._tipo === 'venta') {
+        const envioTxt = it.tieneEnvio ? (it.envioPropio ? ' · envío propio' : ' · envío con tercero') : '';
+        const metodoTxt = (it.pagos && it.pagos.length > 1) ? 'Mixto (' + it.pagos.map(p => capitaliza(p.metodo)).join(' + ') + ')' : capitaliza(it.metodoPago);
+        return `<div class="movimiento venta">
+          <div class="info">
+            <div class="nombre-mov">${escapeHtml(it.descripcion)}</div>
+            <div class="detalle-mov">${it.hora} · ${metodoTxt}${envioTxt} · ganancia ${fmt(it.ganancia)}</div>
+          </div>
+          <div class="monto-mov">${fmt(it.totalCobrado)}</div>
+          <button class="btn-eliminar" onclick="eliminarVenta(${it.id})">🗑️</button>
+        </div>`;
+      } else {
+        return `<div class="movimiento gasto">
+          <div class="info">
+            <div class="nombre-mov">${escapeHtml(it.concepto)}</div>
+            <div class="detalle-mov">${it.hora} · gasto</div>
+          </div>
+          <div class="monto-mov">-${fmt(it.monto)}</div>
+          <button class="btn-eliminar" onclick="eliminarGasto(${it.id})">🗑️</button>
+        </div>`;
+      }
+    }).join('');
+  }
+
+  function eliminarVenta(id) {
+    hoy.ventas = hoy.ventas.filter(v => v.id !== id);
+    guardarHoy();
+    renderRegistro();
+    actualizarHeaderTotal();
+    actualizarBadgeRegistro();
+    mostrarToast('Venta eliminada');
+  }
+  function eliminarGasto(id) {
+    hoy.gastos = hoy.gastos.filter(g => g.id !== id);
+    guardarHoy();
+    renderRegistro();
+    actualizarHeaderTotal();
+    actualizarBadgeRegistro();
+    mostrarToast('Gasto eliminado');
+  }
+
+  function actualizarBadgeRegistro() {
+    const total = hoy.ventas.length + hoy.gastos.length;
+    const badge = document.getElementById('badge-registro');
+    if (total > 0) { badge.textContent = total; badge.classList.add('visible'); }
+    else badge.classList.remove('visible');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function capitaliza(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // ═══════════════════════════════════════════════════
+  // RESUMEN DEL DÍA
+  // ═══════════════════════════════════════════════════
+  function renderResumen() {
+    document.getElementById('resumen-fecha').textContent = fechaLabel(hoy.fecha);
+    const r = calcularResumenDia(hoy);
+    document.getElementById('res-vendido').textContent = fmt0(r.totalVendido);
+    document.getElementById('res-costos').textContent = fmt0(r.costoArreglos + r.costoEnvios + r.totalGastos);
+    document.getElementById('res-ganancia').textContent = fmt0(r.gananciaNeta);
+    document.getElementById('res-envios').textContent = fmt0(r.gananciaEnvios);
+    document.getElementById('res-efectivo').textContent = fmt(r.efectivo);
+    document.getElementById('res-tarjeta').textContent = fmt(r.tarjeta);
+    document.getElementById('res-transferencia').textContent = fmt(r.transferencia);
+    document.getElementById('res-num-ventas').textContent = r.numVentas;
+    document.getElementById('res-costo-arreglos').textContent = fmt(r.costoArreglos);
+    document.getElementById('res-costo-envios').textContent = fmt(r.costoEnvios);
+    document.getElementById('res-gastos').textContent = fmt(r.totalGastos);
+  }
+
+  function actualizarHeaderTotal() {
+    const r = calcularResumenDia(hoy);
+    document.getElementById('header-ganancia').textContent = fmt0(r.gananciaNeta);
+    document.getElementById('header-fecha').textContent = fechaLabel(hoy.fecha);
+  }
+
+  function cerrarDia() {
+    if (!hoy.ventas.length && !hoy.gastos.length) { mostrarToast('⚠️ No hay nada que archivar hoy'); return; }
+    if (!confirm('¿Cerrar el día y archivarlo en el historial? Empezarás un registro nuevo.')) return;
+    const r = calcularResumenDia(hoy);
+    historial.push(Object.assign({fecha: hoy.fecha, ventas: hoy.ventas, gastos: hoy.gastos}, r));
+    guardarHistorial();
+    hoy = { fecha: fechaHoyStr(), ventas: [], gastos: [] };
+    guardarHoy();
+    mostrarToast('📦 Día archivado');
+    renderResumen();
+    actualizarHeaderTotal();
+    actualizarBadgeRegistro();
+    renderHistorial();
+  }
+
+  // ═══════════════════════════════════════════════════
+  // HISTORIAL
+  // ═══════════════════════════════════════════════════
+  function renderHistorial() {
+    const cont = document.getElementById('lista-historial');
+    if (!historial.length) {
+      cont.innerHTML = '<div class="vacio-msg">Aún no has cerrado ningún día</div>';
+      return;
+    }
+    const ordenado = [...historial].reverse();
+    cont.innerHTML = ordenado.map((d, i) => {
+      const idx = historial.length - 1 - i;
+      return `<div class="dia-card" id="dia-${idx}" onclick="toggleDia(${idx})">
+        <div class="dia-header">
+          <div class="dia-fecha">${fechaLabel(d.fecha)}</div>
+          <div class="dia-ganancia">${fmt0(d.gananciaNeta)}</div>
+        </div>
+        <div class="dia-detalle">
+          Vendido: <span>${fmt(d.totalVendido)}</span> · Pedidos: <span>${d.numVentas}</span><br>
+          Costo arreglos: <span>${fmt(d.costoArreglos)}</span> · Pagado a repartidores: <span>${fmt(d.costoEnvios)}</span><br>
+          Gastos: <span>${fmt(d.totalGastos)}</span> · Ganancia en envíos: <span>${fmt(d.gananciaEnvios)}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function toggleDia(idx) {
+    document.getElementById('dia-' + idx).classList.toggle('expandido');
+  }
+
+  // ═══════════════════════════════════════════════════
+  // DISTRIBUCIÓN
+  // ═══════════════════════════════════════════════════
+  function renderDistribucion() {
+    document.getElementById('pct-sueldo').value = distConfig.sueldo;
+    document.getElementById('pct-inversion').value = distConfig.inversion;
+    document.getElementById('pct-ahorro').value = distConfig.ahorro;
+
+    const s = parseFloat(document.getElementById('pct-sueldo').value) || 0;
+    const inv = parseFloat(document.getElementById('pct-inversion').value) || 0;
+    const a = parseFloat(document.getElementById('pct-ahorro').value) || 0;
+    distConfig = { sueldo: s, inversion: inv, ahorro: a };
+    guardarDist();
+    const suma = s + inv + a;
+    const totalEl = document.getElementById('dist-pct-total');
+    totalEl.textContent = 'Suma: ' + suma + '%' + (suma === 100 ? ' ✔' : ' — debe sumar 100%');
+    totalEl.classList.toggle('ok', suma === 100);
+    totalEl.classList.toggle('bad', suma !== 100);
+
+    const gananciaHistorial = historial.reduce((sum, d) => sum + d.gananciaNeta, 0);
+    const gananciaHoyLive = calcularResumenDia(hoy).gananciaNeta;
+    const disponible = Math.max(0, gananciaHistorial + gananciaHoyLive - gananciaRepartida);
+
+    document.getElementById('dist-disponible').textContent = fmt0(disponible);
+    document.getElementById('dist-monto-sueldo').textContent = fmt0(disponible * s / 100);
+    document.getElementById('dist-monto-inversion').textContent = fmt0(disponible * inv / 100);
+    document.getElementById('dist-monto-ahorro').textContent = fmt0(disponible * a / 100);
+
+    renderRepartos();
+  }
+
+  function repartirGanancia() {
+    const suma = distConfig.sueldo + distConfig.inversion + distConfig.ahorro;
+    if (suma !== 100) { mostrarToast('⚠️ Los porcentajes deben sumar 100%'); return; }
+    const gananciaHistorial = historial.reduce((sum, d) => sum + d.gananciaNeta, 0);
+    const gananciaHoyLive = calcularResumenDia(hoy).gananciaNeta;
+    const disponible = Math.max(0, gananciaHistorial + gananciaHoyLive - gananciaRepartida);
+    if (disponible <= 0) { mostrarToast('⚠️ No hay ganancia disponible para repartir'); return; }
+    if (!confirm('¿Marcar ' + fmt0(disponible) + ' como repartida?')) return;
+    repartos.push({
+      fecha: new Date().toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'numeric'}),
+      total: disponible,
+      sueldo: disponible * distConfig.sueldo / 100,
+      inversion: disponible * distConfig.inversion / 100,
+      ahorro: disponible * distConfig.ahorro / 100
+    });
+    gananciaRepartida += disponible;
+    guardarGananciaRepartida();
+    guardarRepartos();
+    mostrarToast('✅ Reparto registrado');
+    renderDistribucion();
+  }
+
+  function renderRepartos() {
+    const cont = document.getElementById('lista-repartos');
+    if (!repartos.length) { cont.innerHTML = '<div class="vacio-msg">Sin repartos aún</div>'; return; }
+    cont.innerHTML = [...repartos].reverse().map(r => `
+      <div class="resumen-fila">
+        <span class="concepto">${r.fecha}</span>
+        <span class="monto" style="color:var(--verde);">${fmt0(r.total)}</span>
+      </div>
+    `).join('');
+  }
+
+  // ═══════════════════════════════════════════════════
+  // AJUSTES: MODO CLARO + BACKUP
+  // ═══════════════════════════════════════════════════
+  function toggleModoClaro() {
+    const on = document.body.classList.toggle('modo-claro');
+    document.getElementById('toggle-modo-claro').classList.toggle('on', on);
+    localStorage.setItem('sauco_modo_claro', on ? '1' : '0');
+  }
+
+  function exportarBackup() {
+    const data = { hoy, historial, distConfig, gananciaRepartida, repartos, exportado: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'floreria-sauco-respaldo-' + fechaHoyStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    mostrarToast('⬇️ Respaldo descargado');
+  }
+
+  function importarBackup() {
+    const txt = document.getElementById('backup-textarea').value.trim();
+    if (!txt) { mostrarToast('⚠️ Pega el contenido del respaldo primero'); return; }
+    let data;
+    try { data = JSON.parse(txt); } catch(e) { mostrarToast('⚠️ Ese texto no es un respaldo válido'); return; }
+    if (!confirm('Esto reemplazará toda la información actual. ¿Continuar?')) return;
+    hoy = data.hoy || { fecha: fechaHoyStr(), ventas: [], gastos: [] };
+    historial = data.historial || [];
+    distConfig = data.distConfig || { sueldo:50, inversion:30, ahorro:20 };
+    gananciaRepartida = data.gananciaRepartida || 0;
+    repartos = data.repartos || [];
+    guardarHoy(); guardarHistorial(); guardarDist(); guardarGananciaRepartida(); guardarRepartos();
+    mostrarToast('✅ Respaldo restaurado');
+    actualizarHeaderTotal();
+    actualizarBadgeRegistro();
+    renderRegistro(); renderResumen(); renderHistorial(); renderDistribucion();
+  }
+
+  // ═══════════════════════════════════════════════════
+  // INIT
+  // ═══════════════════════════════════════════════════
+  inicializarDia();
+  if (localStorage.getItem('sauco_modo_claro') === '1') {
+    document.body.classList.add('modo-claro');
+    document.getElementById('toggle-modo-claro').classList.add('on');
+  }
+  actualizarResumenVenta();
+  actualizarHeaderTotal();
+  actualizarBadgeRegistro();
+  actualizarBadgePedidos();
+  document.getElementById('p-fecha-entrega').min = fechaHoyStr();
+</script>
+</body>
+</html>
