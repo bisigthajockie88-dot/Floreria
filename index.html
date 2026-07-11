@@ -7,16 +7,16 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap');
   :root {
-    --vino:#a3355a; --dorado:#c69a3e; --hoja:#4f7a5a;
-    --oscuro:#161211; --medio:#211c1a; --claro:#2c2422;
-    --texto:#f3ece3; --gris:#9b8f85;
-    --verde:#4f9d6e; --rojo:#c1503f;
+    --vino:#ec0a8c; --dorado:#ffffff; --hoja:#ec0a8c;
+    --oscuro:#0a0a0a; --medio:#161616; --claro:#262626;
+    --texto:#ffffff; --gris:#9a9a9a;
+    --verde:#3ed67f; --rojo:#ff4d5e;
     --nav-h:70px;
   }
   body.modo-claro {
-    --oscuro:#faf6f0; --medio:#efe7db; --claro:#e2d6c4;
-    --texto:#231a15; --gris:#6b5f54; --vino:#8a2647;
-    --dorado:#9c7423; --verde:#2f7a4d; --rojo:#a6392a;
+    --oscuro:#ffffff; --medio:#f7eef4; --claro:#f0d7e8;
+    --texto:#0a0a0a; --gris:#6b6b6b; --vino:#d1067a;
+    --dorado:#0a0a0a; --verde:#1f9d56; --rojo:#d63a48;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   body{background:var(--oscuro);color:var(--texto);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:calc(var(--nav-h) + 8px);}
@@ -83,8 +83,8 @@
   .btn-grande{width:100%;background:var(--vino);border:none;border-radius:12px;padding:16px;color:white;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.3px;}
   .btn-grande:active{opacity:0.8;}
   .btn-secundario{width:100%;background:transparent;border:1px solid var(--claro);border-radius:12px;padding:14px;color:var(--gris);font-size:14px;font-weight:600;cursor:pointer;margin-top:10px;}
-  .btn-dorado{background:var(--dorado);color:#231a15;}
-  .btn-verde{background:var(--verde);color:#0f1a13;}
+  .btn-dorado{background:var(--dorado);color:#0a0a0a;}
+  .btn-verde{background:var(--verde);color:#0a0a0a;}
 
   .movimiento{background:var(--medio);border-radius:12px;padding:13px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid var(--claro);}
   .movimiento.venta{border-left-color:var(--verde);}
@@ -95,9 +95,20 @@
   .movimiento .monto-mov{font-family:'Fraunces',serif;font-weight:700;font-size:19px;letter-spacing:0.2px;flex-shrink:0;margin-left:8px;}
   .movimiento.venta .monto-mov{color:var(--verde);}
   .movimiento.gasto .monto-mov{color:var(--rojo);}
-  .btn-eliminar{background:transparent;border:none;color:#6b6058;font-size:17px;cursor:pointer;padding:4px 6px;margin-left:4px;flex-shrink:0;}
+  .btn-eliminar{background:transparent;border:none;color:#7a7a7a;font-size:17px;cursor:pointer;padding:4px 6px;margin-left:4px;flex-shrink:0;}
   .btn-eliminar:active{color:var(--rojo);}
   .vacio-msg{text-align:center;color:var(--gris);font-size:13px;padding:30px 10px;}
+
+  .flotante-pedidos{position:fixed;left:14px;right:14px;bottom:calc(var(--nav-h) + 14px);background:var(--medio);border:1px solid var(--vino);border-left:4px solid var(--vino);border-radius:14px;padding:11px 13px;display:none;align-items:center;gap:10px;z-index:150;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35);animation:flotar-in 0.25s ease;}
+  .flotante-pedidos.visible{display:flex;}
+  .flotante-pedidos.urgente{border-color:var(--rojo);border-left-color:var(--rojo);}
+  .flotante-pedidos .fp-icon{font-size:20px;flex-shrink:0;}
+  .flotante-pedidos .fp-texto{flex:1;min-width:0;}
+  .flotante-pedidos .fp-titulo{font-size:12.5px;font-weight:700;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .flotante-pedidos .fp-sub{font-size:11px;color:var(--gris);margin-top:1px;}
+  .flotante-pedidos .fp-badge{background:var(--vino);color:#fff;font-size:11px;font-weight:700;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0;}
+  .flotante-pedidos.urgente .fp-badge{background:var(--rojo);}
+  @keyframes flotar-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 
   .totales-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
   .total-card{background:var(--medio);border-radius:12px;padding:13px;text-align:center;border:1px solid var(--claro);}
@@ -132,7 +143,7 @@
   .pedido-card .pc-info span{color:var(--texto);font-weight:600;}
   .pedido-card .pc-btns{display:flex;gap:8px;margin-top:10px;}
   .pedido-card .pc-btn{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;}
-  .pedido-card .pc-btn-completar{background:var(--verde);color:#0f1a13;}
+  .pedido-card .pc-btn-completar{background:var(--verde);color:#0a0a0a;}
   .pedido-card .pc-btn-borrar{background:transparent;border:1px solid var(--claro);color:var(--gris);}
   .recap-box{background:var(--oscuro);border:1px solid var(--claro);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;color:var(--gris);line-height:1.9;}
   .recap-box span{color:var(--texto);font-weight:600;}
@@ -364,9 +375,9 @@
     <div class="subt">Reparte la ganancia acumulada que aún no has retirado</div>
     <div class="card">
       <h3>Porcentajes</h3>
-      <div class="dist-row"><label>💰 Sueldo para ti</label><input type="number" id="pct-sueldo" min="0" max="100" oninput="renderDistribucion()"></div>
-      <div class="dist-row"><label>🌱 Reinversión (material, inventario)</label><input type="number" id="pct-inversion" min="0" max="100" oninput="renderDistribucion()"></div>
-      <div class="dist-row"><label>🛡️ Ahorro / colchón</label><input type="number" id="pct-ahorro" min="0" max="100" oninput="renderDistribucion()"></div>
+      <div class="dist-row"><label>💳 Pagos</label><input type="number" id="pct-sueldo" min="0" max="100" oninput="renderDistribucion()"></div>
+      <div class="dist-row"><label>🧾 Gastos</label><input type="number" id="pct-inversion" min="0" max="100" oninput="renderDistribucion()"></div>
+      <div class="dist-row"><label>🛡️ Ahorros</label><input type="number" id="pct-ahorro" min="0" max="100" oninput="renderDistribucion()"></div>
       <div class="dist-pct-total" id="dist-pct-total"></div>
     </div>
 
@@ -375,9 +386,9 @@
       <div style="font-family:'Fraunces',serif;font-weight:700;font-size:32px;color:var(--verde);" id="dist-disponible">$0</div>
     </div>
 
-    <div class="dist-card"><div class="dist-titulo">Sueldo</div><div class="dist-monto" id="dist-monto-sueldo" style="color:var(--dorado);">$0</div></div>
-    <div class="dist-card"><div class="dist-titulo">Reinversión</div><div class="dist-monto" id="dist-monto-inversion" style="color:var(--hoja);">$0</div></div>
-    <div class="dist-card"><div class="dist-titulo">Ahorro</div><div class="dist-monto" id="dist-monto-ahorro" style="color:var(--verde);">$0</div></div>
+    <div class="dist-card"><div class="dist-titulo">Pagos</div><div class="dist-monto" id="dist-monto-sueldo" style="color:var(--dorado);">$0</div></div>
+    <div class="dist-card"><div class="dist-titulo">Gastos</div><div class="dist-monto" id="dist-monto-inversion" style="color:var(--vino);">$0</div></div>
+    <div class="dist-card"><div class="dist-titulo">Ahorros</div><div class="dist-monto" id="dist-monto-ahorro" style="color:var(--verde);">$0</div></div>
 
     <button class="btn-grande" onclick="repartirGanancia()">✅ Marcar como repartida</button>
     <div class="subt" style="margin-top:16px;">Repartos anteriores</div>
@@ -394,7 +405,7 @@
     <div class="card">
       <h3>Exportar respaldo</h3>
       <div class="subt" style="margin-bottom:10px;">Descarga un archivo con toda tu información</div>
-      <button class="btn-secundario btn-dorado" style="color:#231a15;" onclick="exportarBackup()">⬇️ Descargar respaldo</button>
+      <button class="btn-secundario btn-dorado" style="color:#0a0a0a;" onclick="exportarBackup()">⬇️ Descargar respaldo</button>
     </div>
     <div class="card">
       <h3>Restaurar respaldo</h3>
@@ -481,6 +492,15 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="flotante-pedidos" id="flotante-pedidos" onclick="cambiarNavTab('pedidos')">
+  <div class="fp-icon">🗓️</div>
+  <div class="fp-texto">
+    <div class="fp-titulo" id="fp-titulo">Pedido pendiente</div>
+    <div class="fp-sub" id="fp-sub"></div>
+  </div>
+  <div class="fp-badge" id="fp-badge">1</div>
+</div>
 
 <nav class="bottom-nav">
   <div class="nav-item active" id="nav-venta" onclick="cambiarNavTab('venta')">
@@ -618,6 +638,7 @@
     if (tab === 'registro') renderRegistro();
     if (tab === 'resumen') renderResumen();
     if (tab === 'mas') { renderHistorial(); renderDistribucion(); }
+    actualizarFlotantePedidos();
   }
   function cambiarSubtab(sub) {
     document.querySelectorAll('.sub-item').forEach(s => s.classList.remove('active'));
@@ -843,6 +864,32 @@
     } else {
       badge.classList.remove('visible');
     }
+    actualizarFlotantePedidos();
+  }
+
+  function actualizarFlotantePedidos() {
+    const flot = document.getElementById('flotante-pedidos');
+    const total = pedidosPendientes.length;
+    const tabActiva = document.querySelector('.nav-item.active');
+    const enPedidos = tabActiva && tabActiva.id === 'nav-pedidos';
+    if (!total || enPedidos) { flot.classList.remove('visible'); return; }
+
+    const hoyStr = fechaHoyStr();
+    const ordenado = [...pedidosPendientes].sort((a,b) => a.fechaEntrega.localeCompare(b.fechaEntrega));
+    const proximo = ordenado[0];
+    const dias = diasEntre(hoyStr, proximo.fechaEntrega);
+    const urgente = dias <= 0;
+    let etiqueta;
+    if (dias < 0) etiqueta = 'Atrasado ' + Math.abs(dias) + 'd';
+    else if (dias === 0) etiqueta = 'Entrega hoy';
+    else if (dias === 1) etiqueta = 'Entrega mañana';
+    else etiqueta = 'Entrega en ' + dias + 'd';
+
+    document.getElementById('fp-titulo').textContent = proximo.descripcion;
+    document.getElementById('fp-sub').textContent = etiqueta + (total > 1 ? ' · ' + (total - 1) + ' más en espera' : '');
+    document.getElementById('fp-badge').textContent = total;
+    flot.classList.toggle('urgente', urgente);
+    flot.classList.add('visible');
   }
 
   // ── Completar pedido (modal) ──
@@ -1240,6 +1287,7 @@
   actualizarHeaderTotal();
   actualizarBadgeRegistro();
   actualizarBadgePedidos();
+  actualizarFlotantePedidos();
   document.getElementById('p-fecha-entrega').min = fechaHoyStr();
 </script>
 </body>
