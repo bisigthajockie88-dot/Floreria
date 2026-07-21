@@ -56,9 +56,10 @@
   .card{background:var(--medio);border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid var(--claro);}
   .card h3{font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--texto);margin-bottom:12px;}
   label.campo-label{display:block;font-size:11px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
-  input[type="text"], input[type="number"]{width:100%;background:var(--oscuro);border:1px solid var(--claro);border-radius:10px;padding:13px 14px;color:var(--texto);font-size:15px;outline:none;font-family:'Inter',sans-serif;}
-  input[type="text"]:focus, input[type="number"]:focus{border-color:var(--dorado);}
+  input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="time"], textarea.campo-texto{width:100%;background:var(--oscuro);border:1px solid var(--claro);border-radius:10px;padding:13px 14px;color:var(--texto);font-size:15px;outline:none;font-family:'Inter',sans-serif;}
+  input[type="text"]:focus, input[type="number"]:focus, input[type="tel"]:focus, input[type="date"]:focus, input[type="time"]:focus, textarea.campo-texto:focus{border-color:var(--dorado);}
   input.monto{font-size:22px;font-weight:700;text-align:center;color:var(--verde);}
+  textarea.campo-texto{resize:vertical;min-height:64px;font-size:14px;line-height:1.4;}
   .campo{margin-bottom:14px;}
   .campo:last-child{margin-bottom:0;}
 
@@ -106,6 +107,8 @@
   .flotante-pedidos .fp-texto{flex:1;min-width:0;}
   .flotante-pedidos .fp-titulo{font-size:12.5px;font-weight:700;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .flotante-pedidos .fp-sub{font-size:11px;color:var(--gris);margin-top:1px;}
+  .flotante-pedidos .fp-sub #fp-cuenta{color:var(--dorado);font-weight:700;font-variant-numeric:tabular-nums;}
+  .flotante-pedidos.urgente .fp-sub #fp-cuenta{color:var(--rojo);}
   .flotante-pedidos .fp-badge{background:var(--vino);color:#fff;font-size:11px;font-weight:700;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0;}
   .flotante-pedidos.urgente .fp-badge{background:var(--rojo);}
   @keyframes flotar-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
@@ -137,10 +140,16 @@
   .pedido-card.atrasado{border-left-color:var(--rojo);background:rgba(193,80,63,0.08);}
   .pedido-card .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
   .pedido-card .pc-desc{font-size:14px;font-weight:600;flex:1;}
+  .pedido-card .pc-desc .pc-sub-desc{display:block;font-size:11.5px;font-weight:400;color:var(--gris);margin-top:2px;}
   .pedido-card .pc-fecha{font-size:11px;font-weight:700;color:var(--dorado);text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;text-align:right;}
   .pedido-card.hoy .pc-fecha, .pedido-card.atrasado .pc-fecha{color:var(--rojo);}
   .pedido-card .pc-info{font-size:11.5px;color:var(--gris);margin-top:6px;}
   .pedido-card .pc-info span{color:var(--texto);font-weight:600;}
+  .pedido-card .pc-meta{font-size:11.5px;color:var(--gris);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px;}
+  .pedido-card .pc-meta span{color:var(--texto);}
+  .pedido-card .pc-cuenta{font-size:12px;font-weight:700;color:var(--dorado);margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:0.2px;}
+  .pedido-card.hoy .pc-cuenta, .pedido-card.atrasado .pc-cuenta, .pc-cuenta.vencido{color:var(--rojo);}
+  .pedido-card .pc-tarjeta{font-size:12px;color:var(--texto);margin-top:8px;font-style:italic;background:var(--oscuro);border-radius:8px;padding:8px 10px;border-left:2px solid var(--dorado);line-height:1.4;}
   .pedido-card .pc-btns{display:flex;gap:8px;margin-top:10px;}
   .pedido-card .pc-btn{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;}
   .pedido-card .pc-btn-completar{background:var(--verde);color:#0a0a0a;}
@@ -272,12 +281,32 @@
   <div class="card">
     <h3>➕ Nuevo pedido pendiente</h3>
     <div class="campo">
-      <label class="campo-label">Cliente / Descripción</label>
-      <input type="text" id="p-desc" placeholder="Ej: Ramo de rosas — Ana">
+      <label class="campo-label">Nombre del cliente</label>
+      <input type="text" id="p-cliente" placeholder="Ej: Ana Martínez">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Descripción del arreglo</label>
+      <input type="text" id="p-desc" placeholder="Ej: Ramo de 12 rosas rojas">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Teléfono (opcional)</label>
+      <input type="tel" inputmode="tel" id="p-telefono" placeholder="Ej: 55 1234 5678">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Dirección de entrega (opcional)</label>
+      <input type="text" id="p-direccion" placeholder="Calle, número, colonia, referencias">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Mensaje para la tarjetita (opcional)</label>
+      <textarea class="campo-texto" id="p-tarjeta" placeholder="Lo que se escribirá en la tarjeta del arreglo..."></textarea>
     </div>
     <div class="campo">
       <label class="campo-label">Fecha de entrega</label>
       <input type="date" id="p-fecha-entrega">
+    </div>
+    <div class="campo">
+      <label class="campo-label">Hora de entrega (opcional)</label>
+      <input type="time" id="p-hora-entrega">
     </div>
     <div class="campo">
       <label class="campo-label">Precio acordado del arreglo</label>
@@ -497,7 +526,7 @@
   <div class="fp-icon">🗓️</div>
   <div class="fp-texto">
     <div class="fp-titulo" id="fp-titulo">Pedido pendiente</div>
-    <div class="fp-sub" id="fp-sub"></div>
+    <div class="fp-sub" id="fp-sub"><span id="fp-cuenta"></span><span id="fp-extra"></span></div>
   </div>
   <div class="fp-badge" id="fp-badge">1</div>
 </div>
@@ -569,6 +598,49 @@
     const dt = new Date(y, m-1, d);
     return dt.toLocaleDateString('es-MX', {day:'numeric', month:'short'});
   }
+  function horaLabel(horaStr) {
+    if (!horaStr) return '';
+    const [hh,mm] = horaStr.split(':').map(Number);
+    const dt = new Date(2000,0,1,hh,mm);
+    return dt.toLocaleTimeString('es-MX', {hour:'numeric', minute:'2-digit', hour12:true});
+  }
+  function entregaDateTime(p) {
+    const [y,m,d] = p.fechaEntrega.split('-').map(Number);
+    if (p.horaEntrega) {
+      const [hh,mm] = p.horaEntrega.split(':').map(Number);
+      return new Date(y, m-1, d, hh, mm, 0);
+    }
+    return new Date(y, m-1, d, 23, 59, 59);
+  }
+  function formatCuenta(target) {
+    const diff = target.getTime() - Date.now();
+    const vencido = diff <= 0;
+    const abs = Math.abs(diff);
+    const totalSec = Math.floor(abs / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const partes = [];
+    if (d > 0) partes.push(d + 'd');
+    partes.push(String(h).padStart(2,'0') + 'h');
+    partes.push(String(m).padStart(2,'0') + 'm');
+    partes.push(String(s).padStart(2,'0') + 's');
+    return (vencido ? '⏰ Vencido hace ' : '⏳ Faltan ') + partes.join(' ');
+  }
+  function actualizarContadores() {
+    document.querySelectorAll('.pc-cuenta').forEach(el => {
+      const target = new Date(parseInt(el.dataset.target, 10));
+      el.textContent = formatCuenta(target);
+      el.classList.toggle('vencido', target.getTime() - Date.now() <= 0);
+    });
+    const fpCuenta = document.getElementById('fp-cuenta');
+    if (fpCuenta && fpCuenta.dataset.target) {
+      const target = new Date(parseInt(fpCuenta.dataset.target, 10));
+      fpCuenta.textContent = formatCuenta(target);
+    }
+  }
+  setInterval(actualizarContadores, 1000);
   function diasEntre(a, b) {
     const [ay,am,ad] = a.split('-').map(Number);
     const [by,bm,bd] = b.split('-').map(Number);
@@ -771,10 +843,16 @@
   }
 
   function guardarPedido() {
+    const cliente = document.getElementById('p-cliente').value.trim();
     const desc = document.getElementById('p-desc').value.trim();
+    const telefono = document.getElementById('p-telefono').value.trim();
+    const direccion = document.getElementById('p-direccion').value.trim();
+    const tarjeta = document.getElementById('p-tarjeta').value.trim();
     const fechaEntrega = document.getElementById('p-fecha-entrega').value;
+    const horaEntrega = document.getElementById('p-hora-entrega').value;
     const precio = parseFloat(document.getElementById('p-precio').value) || 0;
-    if (!desc) { mostrarToast('⚠️ Escribe cliente o descripción'); return; }
+    if (!cliente) { mostrarToast('⚠️ Escribe el nombre del cliente'); return; }
+    if (!desc) { mostrarToast('⚠️ Escribe la descripción del arreglo'); return; }
     if (!fechaEntrega) { mostrarToast('⚠️ Elige la fecha de entrega'); return; }
     if (precio <= 0) { mostrarToast('⚠️ Ingresa el precio acordado'); return; }
     const envioCobrado = tieneEnvioPedidoForm ? (parseFloat(document.getElementById('p-envio-cobrado').value) || 0) : 0;
@@ -783,8 +861,13 @@
     pedidosPendientes.push({
       id: Date.now(),
       ts: new Date().toISOString(),
+      cliente,
       descripcion: desc,
+      telefono,
+      direccion,
+      tarjeta,
       fechaEntrega,
+      horaEntrega,
       precio,
       tieneEnvio: tieneEnvioPedidoForm,
       envioCobrado,
@@ -799,8 +882,13 @@
   }
 
   function limpiarFormPedido() {
+    document.getElementById('p-cliente').value = '';
     document.getElementById('p-desc').value = '';
+    document.getElementById('p-telefono').value = '';
+    document.getElementById('p-direccion').value = '';
+    document.getElementById('p-tarjeta').value = '';
     document.getElementById('p-fecha-entrega').value = '';
+    document.getElementById('p-hora-entrega').value = '';
     document.getElementById('p-precio').value = '';
     document.getElementById('p-envio-cobrado').value = '';
     document.getElementById('p-anticipo-monto').value = '';
@@ -815,26 +903,36 @@
       cont.innerHTML = '<div class="vacio-msg">No tienes pedidos pendientes 🌼</div>';
       return;
     }
-    const ordenado = [...pedidosPendientes].sort((a,b) => a.fechaEntrega.localeCompare(b.fechaEntrega));
+    const ordenado = [...pedidosPendientes].sort((a,b) => entregaDateTime(a) - entregaDateTime(b));
     const hoyStr = fechaHoyStr();
     cont.innerHTML = ordenado.map(p => {
       const dias = diasEntre(hoyStr, p.fechaEntrega);
+      const exacto = entregaDateTime(p);
+      const vencido = exacto.getTime() < Date.now();
       let claseCard = '', etiqueta = '';
-      if (dias < 0) { claseCard = 'atrasado'; etiqueta = 'Atrasado ' + Math.abs(dias) + 'd'; }
+      if (vencido) { claseCard = 'atrasado'; etiqueta = dias < 0 ? 'Atrasado ' + Math.abs(dias) + 'd' : 'Atrasado hoy'; }
       else if (dias === 0) { claseCard = 'hoy'; etiqueta = '¡Hoy!'; }
       else if (dias === 1) { etiqueta = 'Mañana'; }
       else { etiqueta = 'En ' + dias + 'd'; }
       const saldo = p.precio + p.envioCobrado - (p.anticipoMonto || 0);
+      const nombreTop = p.cliente || p.descripcion;
+      const subTop = p.cliente ? p.descripcion : '';
+      const meta = [];
+      if (p.telefono) meta.push('📞 <span>' + escapeHtml(p.telefono) + '</span>');
+      if (p.direccion) meta.push('📍 <span>' + escapeHtml(p.direccion) + '</span>');
       return `<div class="pedido-card ${claseCard}">
         <div class="pc-top" onclick="abrirCompletar(${p.id})">
-          <div class="pc-desc">${escapeHtml(p.descripcion)}</div>
-          <div class="pc-fecha">${etiqueta}<br>${fechaLabelCorta(p.fechaEntrega)}</div>
+          <div class="pc-desc">${escapeHtml(nombreTop)}${subTop ? '<span class="pc-sub-desc">' + escapeHtml(subTop) + '</span>' : ''}</div>
+          <div class="pc-fecha">${etiqueta}<br>${fechaLabelCorta(p.fechaEntrega)}${p.horaEntrega ? ' · ' + horaLabel(p.horaEntrega) : ''}</div>
         </div>
         <div class="pc-info" onclick="abrirCompletar(${p.id})">
           Precio: <span>${fmt(p.precio)}</span>${p.tieneEnvio ? ' + envío ' + fmt(p.envioCobrado) : ''}
           ${p.anticipoMonto > 0 ? ' · Anticipo: <span>' + fmt(p.anticipoMonto) + '</span>' : ''}
           · Saldo: <span>${fmt(saldo)}</span>
         </div>
+        <div class="pc-cuenta" data-target="${exacto.getTime()}" onclick="abrirCompletar(${p.id})">${formatCuenta(exacto)}</div>
+        ${meta.length ? '<div class="pc-meta" onclick="abrirCompletar(' + p.id + ')">' + meta.join(' · ') + '</div>' : ''}
+        ${p.tarjeta ? '<div class="pc-tarjeta" onclick="abrirCompletar(' + p.id + ')">💌 “' + escapeHtml(p.tarjeta) + '”</div>' : ''}
         <div class="pc-btns">
           <div class="pc-btn pc-btn-completar" onclick="abrirCompletar(${p.id})">✅ Completar</div>
           <div class="pc-btn pc-btn-borrar" onclick="eliminarPedido(${p.id})">🗑️</div>
@@ -858,8 +956,7 @@
     if (total > 0) {
       badge.textContent = total;
       badge.classList.add('visible');
-      const hoyStr = fechaHoyStr();
-      const urgente = pedidosPendientes.some(p => diasEntre(hoyStr, p.fechaEntrega) <= 0);
+      const urgente = pedidosPendientes.some(p => entregaDateTime(p).getTime() <= Date.now());
       badge.style.background = urgente ? 'var(--rojo)' : 'var(--dorado)';
     } else {
       badge.classList.remove('visible');
@@ -874,19 +971,16 @@
     const enPedidos = tabActiva && tabActiva.id === 'nav-pedidos';
     if (!total || enPedidos) { flot.classList.remove('visible'); return; }
 
-    const hoyStr = fechaHoyStr();
-    const ordenado = [...pedidosPendientes].sort((a,b) => a.fechaEntrega.localeCompare(b.fechaEntrega));
+    const ordenado = [...pedidosPendientes].sort((a,b) => entregaDateTime(a) - entregaDateTime(b));
     const proximo = ordenado[0];
-    const dias = diasEntre(hoyStr, proximo.fechaEntrega);
-    const urgente = dias <= 0;
-    let etiqueta;
-    if (dias < 0) etiqueta = 'Atrasado ' + Math.abs(dias) + 'd';
-    else if (dias === 0) etiqueta = 'Entrega hoy';
-    else if (dias === 1) etiqueta = 'Entrega mañana';
-    else etiqueta = 'Entrega en ' + dias + 'd';
+    const exacto = entregaDateTime(proximo);
+    const urgente = exacto.getTime() <= Date.now();
 
-    document.getElementById('fp-titulo').textContent = proximo.descripcion;
-    document.getElementById('fp-sub').textContent = etiqueta + (total > 1 ? ' · ' + (total - 1) + ' más en espera' : '');
+    document.getElementById('fp-titulo').textContent = proximo.cliente ? (proximo.cliente + ' — ' + proximo.descripcion) : proximo.descripcion;
+    const fpCuenta = document.getElementById('fp-cuenta');
+    fpCuenta.dataset.target = exacto.getTime();
+    fpCuenta.textContent = formatCuenta(exacto);
+    document.getElementById('fp-extra').textContent = total > 1 ? (' · ' + (total - 1) + ' más en espera') : '';
     document.getElementById('fp-badge').textContent = total;
     flot.classList.toggle('urgente', urgente);
     flot.classList.add('visible');
@@ -932,9 +1026,14 @@
     document.getElementById('c-saldo-monto').textContent = fmt(saldo);
     selMetodoSaldo('efectivo');
 
-    let recap = `Cliente: <span>${escapeHtml(p.descripcion)}</span><br>Entrega: <span>${fechaLabel(p.fechaEntrega)}</span><br>Precio acordado: <span>${fmt(p.precio)}</span>`;
+    let recap = `Cliente: <span>${escapeHtml(p.cliente || p.descripcion)}</span><br>`;
+    if (p.cliente) recap += `Arreglo: <span>${escapeHtml(p.descripcion)}</span><br>`;
+    recap += `Entrega: <span>${fechaLabel(p.fechaEntrega)}${p.horaEntrega ? ' a las ' + horaLabel(p.horaEntrega) : ''}</span><br>Precio acordado: <span>${fmt(p.precio)}</span>`;
     if (p.tieneEnvio) recap += `<br>Envío cobrado: <span>${fmt(p.envioCobrado)}</span>`;
     if (p.anticipoMonto > 0) recap += `<br>Anticipo recibido: <span>${fmt(p.anticipoMonto)} (${capitaliza(p.anticipoMetodo)})</span>`;
+    if (p.telefono) recap += `<br>Teléfono: <span>${escapeHtml(p.telefono)}</span>`;
+    if (p.direccion) recap += `<br>Dirección: <span>${escapeHtml(p.direccion)}</span>`;
+    if (p.tarjeta) recap += `<br>Tarjetita: <span>“${escapeHtml(p.tarjeta)}”</span>`;
     document.getElementById('completar-recap').innerHTML = recap;
 
     actualizarResumenCompletar();
@@ -982,7 +1081,7 @@
       id: Date.now(),
       ts: new Date().toISOString(),
       hora: new Date().toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'}),
-      descripcion: p.descripcion + ' · pedido ' + fechaLabelCorta(p.fechaEntrega),
+      descripcion: (p.cliente ? p.cliente + ' — ' : '') + p.descripcion + ' · pedido ' + fechaLabelCorta(p.fechaEntrega),
       tipoArreglo: tipoArregloComp,
       precioArreglo: p.precio,
       costoArreglo: costo,
