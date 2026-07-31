@@ -74,6 +74,8 @@
   .envio-detalle.visible{display:block;}
   .envio-costo-tercero{margin-top:12px;display:none;}
   .envio-costo-tercero.visible{display:block;}
+  .envio-costo-propio{margin-top:12px;display:none;}
+  .envio-costo-propio.visible{display:block;}
 
   .resumen-venta{background:var(--oscuro);border:1px solid var(--claro);border-radius:12px;padding:14px;margin-bottom:14px;}
   .rv-fila{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:var(--gris);}
@@ -298,6 +300,10 @@
           <div class="chip" id="chip-envio-otro" onclick="selQuienEnvio(false)">🤝 Lo manda otra persona<span class="chip-sub">le pago a alguien</span></div>
         </div>
       </div>
+      <div class="envio-costo-propio visible" id="envio-costo-propio">
+        <label class="campo-label">¿Gastaste gasolina en este envío? (opcional)</label>
+        <input type="number" inputmode="decimal" class="monto" id="v-envio-gasolina" placeholder="0" min="0" oninput="actualizarResumenVenta()">
+      </div>
       <div class="envio-costo-tercero" id="envio-costo-tercero">
         <label class="campo-label">¿Cuánto le pagas al repartidor?</label>
         <input type="number" inputmode="decimal" class="monto" id="v-envio-costo" placeholder="0" min="0" oninput="actualizarResumenVenta()">
@@ -436,6 +442,7 @@
     <div class="resumen-fila"><span class="concepto">Pedidos vendidos</span><span class="monto" id="res-num-ventas">0</span></div>
     <div class="resumen-fila"><span class="concepto">Costo de arreglos</span><span class="monto" id="res-costo-arreglos">$0.00</span></div>
     <div class="resumen-fila"><span class="concepto">Pagado a repartidores</span><span class="monto" id="res-costo-envios">$0.00</span></div>
+    <div class="resumen-fila"><span class="concepto">⛽ Gasolina (entregas propias)</span><span class="monto" id="res-costo-gasolina">$0.00</span></div>
     <div class="resumen-fila"><span class="concepto">Gastos generales</span><span class="monto" id="res-gastos">$0.00</span></div>
   </div>
 
@@ -479,6 +486,7 @@
       <div class="resumen-fila"><span class="concepto">Días con venta</span><span class="monto" id="mes-num-dias">0</span></div>
       <div class="resumen-fila"><span class="concepto">Costo de arreglos</span><span class="monto" id="mes-costo-arreglos">$0.00</span></div>
       <div class="resumen-fila"><span class="concepto">Pagado a repartidores</span><span class="monto" id="mes-costo-envios">$0.00</span></div>
+      <div class="resumen-fila"><span class="concepto">⛽ Gasolina (entregas propias)</span><span class="monto" id="mes-costo-gasolina">$0.00</span></div>
       <div class="resumen-fila"><span class="concepto">Gastos generales</span><span class="monto" id="mes-gastos">$0.00</span></div>
     </div>
 
@@ -630,6 +638,10 @@
           <div class="chip selected" id="chip-c-envio-yo" onclick="selQuienEnvioComp(true)">🚴 Yo lo llevo</div>
           <div class="chip" id="chip-c-envio-otro" onclick="selQuienEnvioComp(false)">🤝 Lo manda otro</div>
         </div>
+      </div>
+      <div class="campo" id="c-envio-gasolina-wrap" style="display:block;">
+        <label class="campo-label">¿Gastaste gasolina en este envío? (opcional)</label>
+        <input type="number" inputmode="decimal" class="monto" id="c-envio-gasolina" placeholder="0" min="0" oninput="actualizarResumenCompletar()">
       </div>
       <div class="campo" id="c-envio-costo-wrap" style="display:none;">
         <label class="campo-label">¿Cuánto le pagas al repartidor?</label>
@@ -1014,14 +1026,15 @@
   }
 
   function calcularResumenDia(dia) {
-    let totalVendido = 0, costoArreglos = 0, costoEnvios = 0, gananciaEnvios = 0;
+    let totalVendido = 0, costoArreglos = 0, costoEnvios = 0, costoGasolina = 0, gananciaEnvios = 0;
     let efectivo = 0, tarjeta = 0, transferencia = 0;
     dia.ventas.forEach(v => {
       totalVendido += v.totalCobrado;
       costoArreglos += v.costoArreglo;
       if (v.tieneEnvio) {
         if (!v.envioPropio) costoEnvios += v.costoEnvioTercero;
-        gananciaEnvios += v.envioCobrado - (v.envioPropio ? 0 : v.costoEnvioTercero);
+        else costoGasolina += (v.costoGasolinaPropio || 0);
+        gananciaEnvios += v.envioCobrado - (v.envioPropio ? (v.costoGasolinaPropio || 0) : v.costoEnvioTercero);
       }
       const pagos = (v.pagos && v.pagos.length) ? v.pagos : [{monto: v.totalCobrado, metodo: v.metodoPago}];
       pagos.forEach(p => {
@@ -1031,9 +1044,9 @@
       });
     });
     const totalGastos = dia.gastos.reduce((s,g) => s + g.monto, 0);
-    const gananciaBruta = totalVendido - costoArreglos - costoEnvios;
+    const gananciaBruta = totalVendido - costoArreglos - costoEnvios - costoGasolina;
     const gananciaNeta = gananciaBruta - totalGastos;
-    return { totalVendido, costoArreglos, costoEnvios, gananciaEnvios, totalGastos, gananciaNeta, efectivo, tarjeta, transferencia, numVentas: dia.ventas.length };
+    return { totalVendido, costoArreglos, costoEnvios, costoGasolina, gananciaEnvios, totalGastos, gananciaNeta, efectivo, tarjeta, transferencia, numVentas: dia.ventas.length };
   }
 
   // ═══════════════════════════════════════════════════
@@ -1101,6 +1114,7 @@
       a.totalVendido += d.totalVendido;
       a.costoArreglos += d.costoArreglos;
       a.costoEnvios += d.costoEnvios;
+      a.costoGasolina += (d.costoGasolina || 0);
       a.gananciaEnvios += d.gananciaEnvios;
       a.totalGastos += d.totalGastos;
       a.gananciaNeta += d.gananciaNeta;
@@ -1109,10 +1123,10 @@
       a.transferencia += d.transferencia;
       a.numVentas += d.numVentas;
       return a;
-    }, {totalVendido:0, costoArreglos:0, costoEnvios:0, gananciaEnvios:0, totalGastos:0, gananciaNeta:0, efectivo:0, tarjeta:0, transferencia:0, numVentas:0});
+    }, {totalVendido:0, costoArreglos:0, costoEnvios:0, costoGasolina:0, gananciaEnvios:0, totalGastos:0, gananciaNeta:0, efectivo:0, tarjeta:0, transferencia:0, numVentas:0});
 
     document.getElementById('mes-vendido').textContent = fmt0(acc.totalVendido);
-    document.getElementById('mes-costos').textContent = fmt0(acc.costoArreglos + acc.costoEnvios + acc.totalGastos);
+    document.getElementById('mes-costos').textContent = fmt0(acc.costoArreglos + acc.costoEnvios + acc.costoGasolina + acc.totalGastos);
     document.getElementById('mes-ganancia').textContent = fmt0(acc.gananciaNeta);
     document.getElementById('mes-envios').textContent = fmt0(acc.gananciaEnvios);
     document.getElementById('mes-efectivo').textContent = fmt(acc.efectivo);
@@ -1122,6 +1136,7 @@
     document.getElementById('mes-num-dias').textContent = diasDelMes.length;
     document.getElementById('mes-costo-arreglos').textContent = fmt(acc.costoArreglos);
     document.getElementById('mes-costo-envios').textContent = fmt(acc.costoEnvios);
+    document.getElementById('mes-costo-gasolina').textContent = fmt(acc.costoGasolina);
     document.getElementById('mes-gastos').textContent = fmt(acc.totalGastos);
 
     renderEstadisticas(clave);
@@ -1298,6 +1313,7 @@
     document.getElementById('chip-envio-yo').classList.toggle('selected', propio);
     document.getElementById('chip-envio-otro').classList.toggle('selected', !propio);
     document.getElementById('envio-costo-tercero').classList.toggle('visible', !propio);
+    document.getElementById('envio-costo-propio').classList.toggle('visible', propio);
     actualizarResumenVenta();
   }
   function selMetodoVenta(m) {
@@ -1312,10 +1328,11 @@
     const costo = parseFloat(document.getElementById('v-costo').value) || 0;
     const envioCobrado = tieneEnvio ? (parseFloat(document.getElementById('v-envio-cobrado').value) || 0) : 0;
     const costoEnvioTercero = (tieneEnvio && !envioPropio) ? (parseFloat(document.getElementById('v-envio-costo').value) || 0) : 0;
+    const costoGasolinaPropio = (tieneEnvio && envioPropio) ? (parseFloat(document.getElementById('v-envio-gasolina').value) || 0) : 0;
     const totalCobrado = precio + envioCobrado;
-    const costoTotal = costo + costoEnvioTercero;
+    const costoTotal = costo + costoEnvioTercero + costoGasolinaPropio;
     const ganancia = totalCobrado - costoTotal;
-    return { precio, costo, envioCobrado, costoEnvioTercero, totalCobrado, costoTotal, ganancia };
+    return { precio, costo, envioCobrado, costoEnvioTercero, costoGasolinaPropio, totalCobrado, costoTotal, ganancia };
   }
 
   function actualizarResumenVenta() {
@@ -1344,6 +1361,7 @@
       envioCobrado: r.envioCobrado,
       envioPropio,
       costoEnvioTercero: r.costoEnvioTercero,
+      costoGasolinaPropio: r.costoGasolinaPropio,
       metodoPago,
       pagos: [{monto: r.totalCobrado, metodo: metodoPago}],
       totalCobrado: r.totalCobrado,
@@ -1363,6 +1381,7 @@
     document.getElementById('v-costo').value = '';
     document.getElementById('v-envio-cobrado').value = '';
     document.getElementById('v-envio-costo').value = '';
+    document.getElementById('v-envio-gasolina').value = '';
     selTipoArreglo('material');
     toggleEnvio(false);
     selQuienEnvio(true);
@@ -1556,6 +1575,7 @@
     document.getElementById('chip-c-envio-yo').classList.toggle('selected', propio);
     document.getElementById('chip-c-envio-otro').classList.toggle('selected', !propio);
     document.getElementById('c-envio-costo-wrap').style.display = propio ? 'none' : 'block';
+    document.getElementById('c-envio-gasolina-wrap').style.display = propio ? 'block' : 'none';
     actualizarResumenCompletar();
   }
   function selMetodoSaldo(m) {
@@ -1571,6 +1591,7 @@
     pedidoActualId = id;
     document.getElementById('c-costo').value = '';
     document.getElementById('c-envio-costo').value = '';
+    document.getElementById('c-envio-gasolina').value = '';
     selTipoArregloComp('material');
     document.getElementById('completar-envio-wrap').style.display = p.tieneEnvio ? 'block' : 'none';
     selQuienEnvioComp(true);
@@ -1603,8 +1624,9 @@
     if (!p) return;
     const costo = parseFloat(document.getElementById('c-costo').value) || 0;
     const costoEnvioTercero = (p.tieneEnvio && !envioPropioComp) ? (parseFloat(document.getElementById('c-envio-costo').value) || 0) : 0;
+    const costoGasolinaPropio = (p.tieneEnvio && envioPropioComp) ? (parseFloat(document.getElementById('c-envio-gasolina').value) || 0) : 0;
     const totalCobrado = p.precio + (p.tieneEnvio ? p.envioCobrado : 0);
-    const costoTotal = costo + costoEnvioTercero;
+    const costoTotal = costo + costoEnvioTercero + costoGasolinaPropio;
     const ganancia = totalCobrado - costoTotal;
     document.getElementById('c-rv-total').textContent = fmt(totalCobrado);
     document.getElementById('c-rv-costo').textContent = fmt(costoTotal);
@@ -1619,8 +1641,9 @@
     if (document.getElementById('c-costo').value === '') { mostrarToast('⚠️ Ingresa el costo del arreglo'); return; }
     const costo = parseFloat(document.getElementById('c-costo').value) || 0;
     const costoEnvioTercero = (p.tieneEnvio && !envioPropioComp) ? (parseFloat(document.getElementById('c-envio-costo').value) || 0) : 0;
+    const costoGasolinaPropio = (p.tieneEnvio && envioPropioComp) ? (parseFloat(document.getElementById('c-envio-gasolina').value) || 0) : 0;
     const totalCobrado = p.precio + (p.tieneEnvio ? p.envioCobrado : 0);
-    const costoTotal = costo + costoEnvioTercero;
+    const costoTotal = costo + costoEnvioTercero + costoGasolinaPropio;
     const ganancia = totalCobrado - costoTotal;
 
     const anticipo = p.anticipoMonto || 0;
@@ -1643,6 +1666,7 @@
       envioCobrado: p.tieneEnvio ? p.envioCobrado : 0,
       envioPropio: envioPropioComp,
       costoEnvioTercero,
+      costoGasolinaPropio,
       metodoPago: pagos[pagos.length - 1].metodo,
       pagos,
       totalCobrado,
@@ -1761,7 +1785,7 @@
     document.getElementById('resumen-fecha').textContent = fechaLabel(hoy.fecha);
     const r = calcularResumenDia(hoy);
     document.getElementById('res-vendido').textContent = fmt0(r.totalVendido);
-    document.getElementById('res-costos').textContent = fmt0(r.costoArreglos + r.costoEnvios + r.totalGastos);
+    document.getElementById('res-costos').textContent = fmt0(r.costoArreglos + r.costoEnvios + r.costoGasolina + r.totalGastos);
     document.getElementById('res-ganancia').textContent = fmt0(r.gananciaNeta);
     document.getElementById('res-envios').textContent = fmt0(r.gananciaEnvios);
     document.getElementById('res-efectivo').textContent = fmt(r.efectivo);
@@ -1770,6 +1794,7 @@
     document.getElementById('res-num-ventas').textContent = r.numVentas;
     document.getElementById('res-costo-arreglos').textContent = fmt(r.costoArreglos);
     document.getElementById('res-costo-envios').textContent = fmt(r.costoEnvios);
+    document.getElementById('res-costo-gasolina').textContent = fmt(r.costoGasolina);
     document.getElementById('res-gastos').textContent = fmt(r.totalGastos);
   }
 
@@ -1815,7 +1840,8 @@
         <div class="dia-detalle">
           Vendido: <span>${fmt(d.totalVendido)}</span> · Pedidos: <span>${d.numVentas}</span><br>
           Costo arreglos: <span>${fmt(d.costoArreglos)}</span> · Pagado a repartidores: <span>${fmt(d.costoEnvios)}</span><br>
-          Gastos: <span>${fmt(d.totalGastos)}</span> · Ganancia en envíos: <span>${fmt(d.gananciaEnvios)}</span>
+          Gasolina propia: <span>${fmt(d.costoGasolina || 0)}</span> · Ganancia en envíos: <span>${fmt(d.gananciaEnvios)}</span><br>
+          Gastos: <span>${fmt(d.totalGastos)}</span>
         </div>
       </div>`;
     }).join('');
