@@ -232,6 +232,31 @@
   .toggle.on{background:var(--verde);}
   .toggle .knob{position:absolute;top:2px;left:2px;width:22px;height:22px;background:white;border-radius:50%;transition:left 0.2s;}
   .toggle.on .knob{left:22px;}
+
+  /* ── TOTAL / COMPARAR ── */
+  .seg{display:flex;background:var(--medio);border:1px solid var(--claro);border-radius:10px;padding:3px;margin-bottom:14px;}
+  .seg button{flex:1;background:transparent;border:none;border-radius:8px;padding:10px;font-size:12px;font-weight:700;color:var(--gris);cursor:pointer;text-transform:uppercase;letter-spacing:0.4px;font-family:'Inter',sans-serif;}
+  .seg button.active{background:var(--vino);color:#fff;}
+  .cmp-tabla{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .cmp-tabla th{font-size:10px;color:var(--gris);text-transform:uppercase;letter-spacing:0.4px;font-weight:700;text-align:right;padding:0 0 8px;}
+  .cmp-tabla th:first-child{text-align:left;}
+  .cmp-tabla td{padding:9px 0;border-top:1px solid var(--claro);text-align:right;font-variant-numeric:tabular-nums;}
+  .cmp-tabla td:first-child{text-align:left;color:var(--gris);}
+  .cmp-tabla td.act{font-weight:700;color:var(--texto);}
+  .delta{font-size:11px;font-weight:700;white-space:nowrap;}
+  .delta.up{color:var(--verde);}
+  .delta.down{color:var(--rojo);}
+  .delta.eq{color:var(--gris);}
+  .nota-cmp{font-size:11.5px;color:var(--gris);line-height:1.5;margin-bottom:14px;background:var(--medio);border:1px solid var(--claro);border-radius:10px;padding:10px 12px;}
+  .nota-cmp b{color:var(--texto);}
+  .lista-per{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .lista-per th{font-size:10px;color:var(--gris);text-transform:uppercase;letter-spacing:0.4px;font-weight:700;text-align:right;padding:0 0 8px;}
+  .lista-per th:first-child{text-align:left;}
+  .lista-per td{padding:9px 0;border-top:1px solid var(--claro);text-align:right;font-variant-numeric:tabular-nums;}
+  .lista-per td:first-child{text-align:left;text-transform:capitalize;}
+  .lista-per tr.cero td{color:var(--gris);}
+  .lista-per-wrap{overflow-x:auto;}
+  .file-info{font-size:12px;color:var(--gris);margin-top:10px;text-align:center;}
 </style>
 </head>
 <body>
@@ -453,6 +478,8 @@
 <div class="seccion" id="tab-mas">
   <div class="submenu">
     <div class="sub-item active" id="sub-historial" onclick="cambiarSubtab('historial')">Historial</div>
+    <div class="sub-item" id="sub-total" onclick="cambiarSubtab('total')">Total</div>
+    <div class="sub-item" id="sub-comparar" onclick="cambiarSubtab('comparar')">Comparar</div>
     <div class="sub-item" id="sub-estadisticas" onclick="cambiarSubtab('estadisticas')">Stats</div>
     <div class="sub-item" id="sub-productos" onclick="cambiarSubtab('productos')">Productos</div>
     <div class="sub-item" id="sub-distribucion" onclick="cambiarSubtab('distribucion')">Distribución</div>
@@ -492,6 +519,67 @@
 
     <div class="subt" style="margin-top:6px;">Días cerrados anteriormente</div>
     <div id="lista-historial"></div>
+  </div>
+
+  <div class="subtab" id="subtab-total" style="padding-top:14px;">
+    <div class="subt">Todo lo que has vendido desde que empezaste a registrar</div>
+    <div class="totales-top">
+      <div class="total-card vendido"><div class="label">Vendido en total</div><div class="valor" id="tot-vendido">$0</div></div>
+      <div class="total-card ganancia"><div class="label">Ganancia neta</div><div class="valor" id="tot-ganancia">$0</div></div>
+      <div class="total-card vendido"><div class="label">Pedidos</div><div class="valor" id="tot-pedidos">0</div></div>
+      <div class="total-card vendido"><div class="label">Ticket promedio</div><div class="valor" id="tot-ticket">$0</div></div>
+      <div class="total-card envios"><div class="label">Días con venta</div><div class="valor" id="tot-dias">0</div></div>
+      <div class="total-card envios"><div class="label" id="tot-mejor-label">Mejor día</div><div class="valor" id="tot-mejor">$0</div></div>
+    </div>
+
+    <div class="card">
+      <h3>📅 Ventas por mes <span class="chart-sub">vendido y ganancia</span></h3>
+      <div class="chart-wrap"><canvas id="chart-total-mes"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3>📈 Venta acumulada <span class="chart-sub">todo el historial</span></h3>
+      <div class="chart-wrap"><canvas id="chart-total-acum"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3>Mes por mes</h3>
+      <div class="lista-per-wrap"><table class="lista-per" id="tabla-meses"></table></div>
+    </div>
+  </div>
+
+  <div class="subtab" id="subtab-comparar" style="padding-top:14px;">
+    <div class="seg">
+      <button id="seg-mes" class="active" onclick="setCmpTipo('mes')">Mes</button>
+      <button id="seg-semana" onclick="setCmpTipo('semana')">Semana</button>
+    </div>
+    <div class="mes-nav">
+      <button class="mes-nav-btn" id="cmp-prev" onclick="cambiarCmp(-1)">‹</button>
+      <div class="mes-nav-label" id="cmp-label" style="min-width:200px;">—</div>
+      <button class="mes-nav-btn" id="cmp-next" onclick="cambiarCmp(1)">›</button>
+    </div>
+
+    <div class="nota-cmp" id="cmp-nota"></div>
+
+    <div class="card">
+      <table class="cmp-tabla" id="cmp-tabla"></table>
+    </div>
+
+    <div class="card">
+      <h3 id="cmp-t-dia">Venta por día</h3>
+      <div class="chart-wrap"><canvas id="chart-cmp-dia"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3>📈 Acumulado <span class="chart-sub">quién va ganando</span></h3>
+      <div class="chart-wrap"><canvas id="chart-cmp-acum"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3 id="cmp-t-per">Últimos periodos</h3>
+      <div class="chart-wrap"><canvas id="chart-cmp-per"></canvas></div>
+      <div class="lista-per-wrap" style="margin-top:14px;"><table class="lista-per" id="cmp-lista-per"></table></div>
+    </div>
   </div>
 
   <div class="subtab" id="subtab-distribucion" style="padding-top:14px;">
@@ -587,9 +675,10 @@
     </div>
     <div class="card">
       <h3>Restaurar respaldo</h3>
-      <div class="subt" style="margin-bottom:8px;">Pega aquí el contenido de un archivo de respaldo</div>
-      <textarea class="backup-area" id="backup-textarea" placeholder="Pega aquí el JSON del respaldo..."></textarea>
-      <button class="btn-secundario" style="margin-top:10px;" onclick="importarBackup()">⬆️ Restaurar desde el texto</button>
+      <div class="subt" style="margin-bottom:10px;">Elige el archivo .json que descargaste antes</div>
+      <input type="file" id="backup-file" accept=".json,application/json" style="display:none" onchange="importarBackupArchivo(this)">
+      <button class="btn-secundario" style="margin-top:0;" onclick="document.getElementById('backup-file').click()">📂 Elegir archivo de respaldo</button>
+      <div class="file-info" id="backup-file-info"></div>
     </div>
   </div>
 </div>
@@ -1238,6 +1327,278 @@
     });
   }
 
+  // ═══════════════════════════════════════════════════
+  // TOTAL HISTÓRICO Y COMPARACIONES
+  // ═══════════════════════════════════════════════════
+  const ROSA = '#ec0a8c', GRIS_CHART = '#9a9a9a', VERDE_CHART = '#3ed67f';
+
+  function configurarChartColores() {
+    if (typeof Chart === 'undefined') return;
+    const cs = getComputedStyle(document.body);
+    Chart.defaults.color = cs.getPropertyValue('--gris').trim() || '#9a9a9a';
+    Chart.defaults.borderColor = 'rgba(128,128,128,0.18)';
+  }
+
+  function strFecha(dt) {
+    return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+  }
+  function parseFecha(str) {
+    const [y,m,d] = str.split('-').map(Number);
+    return new Date(y, m-1, d);
+  }
+  function lunesDe(dt) {
+    const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d;
+  }
+  const VACIO_DIA = () => ({vendido:0, ganancia:0, pedidos:0, gastos:0});
+
+  // Suma por fecha (por si un mismo día quedó archivado más de una vez)
+  function aggPorFecha() {
+    const m = {};
+    listaDiasCompleta().forEach(d => {
+      const o = m[d.fecha] || (m[d.fecha] = VACIO_DIA());
+      o.vendido += d.totalVendido || 0;
+      o.ganancia += d.gananciaNeta || 0;
+      o.pedidos += d.numVentas || 0;
+      o.gastos += d.totalGastos || 0;
+    });
+    return m;
+  }
+
+  function sumarDias(arr) {
+    const t = {vendido:0, ganancia:0, pedidos:0, gastos:0, dias:0};
+    arr.forEach(d => {
+      t.vendido += d.vendido; t.ganancia += d.ganancia; t.pedidos += d.pedidos; t.gastos += d.gastos;
+      if (d.vendido > 0 || d.pedidos > 0) t.dias++;
+    });
+    t.ticket = t.pedidos ? t.vendido / t.pedidos : 0;
+    return t;
+  }
+
+  function deltaHTML(a, b) {
+    if (!b) return a > 0 ? '<span class="delta up">nuevo</span>' : '<span class="delta eq">—</span>';
+    const pct = (a - b) / Math.abs(b) * 100;
+    if (Math.abs(pct) < 0.5) return '<span class="delta eq">= igual</span>';
+    return '<span class="delta ' + (pct > 0 ? 'up' : 'down') + '">' + (pct > 0 ? '▲ ' : '▼ ') + Math.abs(pct).toFixed(0) + '%</span>';
+  }
+
+  // ── TOTAL ──
+  function renderTotal() {
+    configurarChartColores();
+    const agg = aggPorFecha();
+    const fechas = Object.keys(agg).sort();
+    const t = sumarDias(fechas.map(f => agg[f]));
+    document.getElementById('tot-vendido').textContent = fmt0(t.vendido);
+    document.getElementById('tot-ganancia').textContent = fmt0(t.ganancia);
+    document.getElementById('tot-pedidos').textContent = t.pedidos;
+    document.getElementById('tot-ticket').textContent = fmt0(t.ticket);
+    document.getElementById('tot-dias').textContent = t.dias;
+    let mejor = null;
+    fechas.forEach(f => { if (!mejor || agg[f].vendido > agg[mejor].vendido) mejor = f; });
+    document.getElementById('tot-mejor').textContent = mejor ? fmt0(agg[mejor].vendido) : '$0';
+    document.getElementById('tot-mejor-label').textContent = mejor
+      ? 'Mejor día · ' + parseFecha(mejor).toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'2-digit'})
+      : 'Mejor día';
+
+    // Meses (incluye los meses vacíos intermedios)
+    const meses = [];
+    if (fechas.length) {
+      let [y, m] = fechas[0].slice(0,7).split('-').map(Number);
+      const fin = claveMes(fechaHoyStr());
+      while (true) {
+        const clave = y + '-' + String(m).padStart(2,'0');
+        meses.push(clave);
+        if (clave >= fin) break;
+        m++; if (m > 12) { m = 1; y++; }
+      }
+    }
+    const porMes = {};
+    meses.forEach(c => porMes[c] = {vendido:0, ganancia:0, pedidos:0});
+    fechas.forEach(f => {
+      const o = porMes[claveMes(f)];
+      if (o) { o.vendido += agg[f].vendido; o.ganancia += agg[f].ganancia; o.pedidos += agg[f].pedidos; }
+    });
+    const etiq = c => { const [y,m] = c.split('-').map(Number); return new Date(y, m-1, 1).toLocaleDateString('es-MX', {month:'short', year:'2-digit'}); };
+
+    dibujarChart('chart-total-mes', {
+      type: 'bar',
+      data: {
+        labels: meses.map(etiq),
+        datasets: [
+          { type: 'bar', label: 'Vendido', data: meses.map(c => porMes[c].vendido), backgroundColor: ROSA, borderRadius: 6, order: 2 },
+          { type: 'line', label: 'Ganancia', data: meses.map(c => porMes[c].ganancia), borderColor: VERDE_CHART, backgroundColor: VERDE_CHART, tension: 0.3, pointRadius: 3, order: 1 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Acumulado por día de venta
+    let acum = 0;
+    const puntos = fechas.map(f => { acum += agg[f].vendido; return acum; });
+    dibujarChart('chart-total-acum', {
+      type: 'line',
+      data: {
+        labels: fechas.map(f => parseFecha(f).toLocaleDateString('es-MX', {day:'numeric', month:'short'})),
+        datasets: [{ label: 'Acumulado', data: puntos, borderColor: ROSA, backgroundColor: 'rgba(236,10,140,0.15)', fill: true, tension: 0.25, pointRadius: puntos.length > 40 ? 0 : 3 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { ticks: { maxTicksLimit: 6 } } } }
+    });
+
+    const tabla = document.getElementById('tabla-meses');
+    if (!meses.length) { tabla.innerHTML = '<tr><td style="text-align:center;color:var(--gris);">Aún no hay ventas registradas</td></tr>'; return; }
+    tabla.innerHTML = '<tr><th>Mes</th><th>Vendido</th><th>Ganancia</th><th>Pedidos</th></tr>' +
+      [...meses].reverse().map(c => {
+        const o = porMes[c];
+        return '<tr class="' + (o.vendido ? '' : 'cero') + '"><td>' + etiquetaMes(c) + '</td><td>' + fmt0(o.vendido) + '</td><td style="color:' + (o.ganancia < 0 ? 'var(--rojo)' : 'var(--verde)') + ';">' + fmt0(o.ganancia) + '</td><td>' + o.pedidos + '</td></tr>';
+      }).join('') +
+      '<tr><td style="font-weight:700;">Total</td><td style="font-weight:700;">' + fmt0(t.vendido) + '</td><td style="font-weight:700;">' + fmt0(t.ganancia) + '</td><td style="font-weight:700;">' + t.pedidos + '</td></tr>';
+  }
+
+  // ── COMPARAR ──
+  let cmpTipo = 'mes';
+  let cmpOffset = 0; // 0 = periodo actual, -1 = el anterior...
+
+  function setCmpTipo(t) {
+    cmpTipo = t; cmpOffset = 0;
+    document.getElementById('seg-mes').classList.toggle('active', t === 'mes');
+    document.getElementById('seg-semana').classList.toggle('active', t === 'semana');
+    renderComparar();
+  }
+  function cambiarCmp(delta) {
+    cmpOffset = Math.min(0, cmpOffset + delta);
+    renderComparar();
+  }
+
+  function periodo(tipo, offset) {
+    const hoyD = parseFecha(fechaHoyStr());
+    let inicio, dias, label;
+    if (tipo === 'mes') {
+      inicio = new Date(hoyD.getFullYear(), hoyD.getMonth() + offset, 1);
+      dias = new Date(inicio.getFullYear(), inicio.getMonth() + 1, 0).getDate();
+      label = inicio.toLocaleDateString('es-MX', {month:'long', year:'numeric'});
+    } else {
+      inicio = lunesDe(hoyD);
+      inicio.setDate(inicio.getDate() + 7 * offset);
+      dias = 7;
+      const fin = new Date(inicio); fin.setDate(fin.getDate() + 6);
+      const f = {day:'numeric', month:'short'};
+      label = inicio.toLocaleDateString('es-MX', f) + ' – ' + fin.toLocaleDateString('es-MX', f);
+    }
+    return { inicio, dias, label, offset };
+  }
+
+  function serieDe(per, agg) {
+    return Array.from({length: per.dias}, (_, i) => {
+      const d = new Date(per.inicio); d.setDate(d.getDate() + i);
+      return agg[strFecha(d)] || VACIO_DIA();
+    });
+  }
+
+  function diasTranscurridos(per) {
+    // Solo el periodo en curso se recorta, para compararlo en igualdad de condiciones
+    if (per.offset !== 0) return per.dias;
+    const h = parseFecha(fechaHoyStr());
+    return per.dias === 7 ? ((h.getDay() + 6) % 7) + 1 : h.getDate();
+  }
+
+  function renderComparar() {
+    configurarChartColores();
+    const agg = aggPorFecha();
+    const esMes = cmpTipo === 'mes';
+    const act = periodo(cmpTipo, cmpOffset);
+    const ant = periodo(cmpTipo, cmpOffset - 1);
+    document.getElementById('cmp-label').textContent = act.label;
+
+    const fechas = Object.keys(agg).sort();
+    const primera = fechas.length ? parseFecha(fechas[0]) : null;
+    document.getElementById('cmp-next').disabled = cmpOffset >= 0;
+    document.getElementById('cmp-prev').disabled = !primera || act.inicio <= primera;
+
+    const serieAct = serieDe(act, agg);
+    const serieAnt = serieDe(ant, agg);
+    const corte = diasTranscurridos(act);
+    const enCurso = act.offset === 0 && corte < act.dias;
+    const nAnt = enCurso ? Math.min(corte, ant.dias) : ant.dias;
+    const tAct = sumarDias(serieAct.slice(0, corte));
+    const tAnt = sumarDias(serieAnt.slice(0, nAnt));
+    const tAntCompleto = sumarDias(serieAnt);
+
+    const nombre = esMes ? 'mes' : 'semana';
+    const nota = document.getElementById('cmp-nota');
+    if (enCurso) {
+      nota.innerHTML = '<b>' + (esMes ? 'Este mes sigue en curso.' : 'Esta semana sigue en curso.') + '</b> Comparo los primeros ' + corte + (corte === 1 ? ' día' : ' días') + ' de cada ' + nombre + ' para que sea justo. El ' + nombre + ' anterior completo cerró en <b>' + fmt0(tAntCompleto.vendido) + '</b>.';
+    } else {
+      nota.innerHTML = 'Comparando el ' + nombre + ' completo contra el ' + nombre + ' anterior (<b>' + ant.label + '</b>).';
+    }
+
+    const fila = (nom, a, b, f) => '<tr><td>' + nom + '</td><td class="act">' + f(a) + '</td><td>' + f(b) + '</td><td>' + deltaHTML(a, b) + '</td></tr>';
+    document.getElementById('cmp-tabla').innerHTML =
+      '<tr><th></th><th>Este</th><th>Anterior</th><th>Cambio</th></tr>' +
+      fila('Vendido', tAct.vendido, tAnt.vendido, fmt0) +
+      fila('Ganancia neta', tAct.ganancia, tAnt.ganancia, fmt0) +
+      fila('Pedidos', tAct.pedidos, tAnt.pedidos, v => v) +
+      fila('Ticket promedio', tAct.ticket, tAnt.ticket, fmt0) +
+      fila('Días con venta', tAct.dias, tAnt.dias, v => v) +
+      fila('Gastos', tAct.gastos, tAnt.gastos, fmt0);
+
+    // Gráfica por día
+    const DIAS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+    const maxLen = Math.max(act.dias, ant.dias);
+    const labels = esMes ? Array.from({length: maxLen}, (_, i) => String(i + 1)) : DIAS;
+    document.getElementById('cmp-t-dia').innerHTML = (esMes ? 'Venta por día del mes' : 'Venta por día de la semana') + ' <span class="chart-sub">rosa = este · gris = anterior</span>';
+    dibujarChart('chart-cmp-dia', {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Anterior', data: labels.map((_, i) => i < serieAnt.length ? serieAnt[i].vendido : null), backgroundColor: GRIS_CHART, borderRadius: 4 },
+          { label: 'Este', data: labels.map((_, i) => (i < serieAct.length && i < corte) ? serieAct[i].vendido : null), backgroundColor: ROSA, borderRadius: 4 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }, scales: { y: { beginAtZero: true }, x: { ticks: { maxTicksLimit: esMes ? 11 : 7 } } } }
+    });
+
+    // Acumulado
+    const acumular = (serie, limite) => { let a = 0; return serie.map((d, i) => i < limite ? (a += d.vendido) : null); };
+    dibujarChart('chart-cmp-acum', {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Anterior', data: labels.map((_, i) => i < serieAnt.length ? acumular(serieAnt, serieAnt.length)[i] : null), borderColor: GRIS_CHART, backgroundColor: GRIS_CHART, tension: 0.2, pointRadius: 0, borderDash: [5,4] },
+          { label: 'Este', data: labels.map((_, i) => i < serieAct.length ? acumular(serieAct, corte)[i] : null), borderColor: ROSA, backgroundColor: ROSA, tension: 0.2, pointRadius: 0, borderWidth: 3 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, spanGaps: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }, scales: { y: { beginAtZero: true }, x: { ticks: { maxTicksLimit: esMes ? 11 : 7 } } } }
+    });
+
+    // Últimos periodos (barras + tabla con cambio contra el anterior)
+    const N = esMes ? 8 : 10;
+    const pers = [];
+    for (let k = N - 1; k >= 0; k--) {
+      const p = periodo(cmpTipo, cmpOffset - k);
+      pers.push({ p, t: sumarDias(serieDe(p, agg)) });
+    }
+    const prevDeprimero = sumarDias(serieDe(periodo(cmpTipo, cmpOffset - N), agg));
+    document.getElementById('cmp-t-per').innerHTML = (esMes ? '🗓️ Últimos meses' : '🗓️ Últimas semanas') + ' <span class="chart-sub">el último es el que estás viendo</span>';
+    const etq = p => esMes ? p.inicio.toLocaleDateString('es-MX', {month:'short', year:'2-digit'}) : p.inicio.toLocaleDateString('es-MX', {day:'numeric', month:'short'});
+    dibujarChart('chart-cmp-per', {
+      type: 'bar',
+      data: {
+        labels: pers.map(x => etq(x.p)),
+        datasets: [{ label: 'Vendido', data: pers.map(x => x.t.vendido), backgroundColor: pers.map((x, i) => i === pers.length - 1 ? ROSA : GRIS_CHART), borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { ticks: { maxRotation: 0, autoSkip: true } } } }
+    });
+    document.getElementById('cmp-lista-per').innerHTML =
+      '<tr><th>' + (esMes ? 'Mes' : 'Semana') + '</th><th>Vendido</th><th>Ganancia</th><th>vs anterior</th></tr>' +
+      [...pers].reverse().map((x, i, arr) => {
+        const prev = (i + 1 < arr.length) ? arr[i + 1].t : prevDeprimero;
+        return '<tr class="' + (x.t.vendido ? '' : 'cero') + '"><td>' + (esMes ? x.p.label : x.p.label) + '</td><td>' + fmt0(x.t.vendido) + '</td><td>' + fmt0(x.t.ganancia) + '</td><td>' + deltaHTML(x.t.vendido, prev.vendido) + '</td></tr>';
+      }).join('');
+  }
+
   function inicializarDia() {
     const fh = fechaHoyStr();
     if (!hoy) {
@@ -1286,6 +1647,8 @@
     document.getElementById('subtab-' + sub).classList.add('active');
     if (sub === 'productos') renderProductosEdicion();
     if (sub === 'historial' || sub === 'estadisticas') renderResumenMensual();
+    if (sub === 'total') renderTotal();
+    if (sub === 'comparar') renderComparar();
   }
 
   // ═══════════════════════════════════════════════════
@@ -1924,7 +2287,7 @@
   }
 
   function exportarBackup() {
-    const data = { hoy, historial, distConfig, gananciaRepartida, repartos, productosCatalogo, fotosProductos, exportado: new Date().toISOString() };
+    const data = { hoy, historial, distConfig, gananciaRepartida, repartos, productosCatalogo, fotosProductos, pedidosPendientes, exportado: new Date().toISOString() };
     const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1937,12 +2300,29 @@
     mostrarToast('⬇️ Respaldo descargado');
   }
 
-  function importarBackup() {
-    const txt = document.getElementById('backup-textarea').value.trim();
-    if (!txt) { mostrarToast('⚠️ Pega el contenido del respaldo primero'); return; }
-    let data;
-    try { data = JSON.parse(txt); } catch(e) { mostrarToast('⚠️ Ese texto no es un respaldo válido'); return; }
-    if (!confirm('Esto reemplazará toda la información actual. ¿Continuar?')) return;
+  function importarBackupArchivo(input) {
+    const archivo = input.files && input.files[0];
+    const info = document.getElementById('backup-file-info');
+    if (!archivo) return;
+    const reader = new FileReader();
+    reader.onerror = () => { mostrarToast('⚠️ No se pudo leer el archivo'); input.value = ''; };
+    reader.onload = () => {
+      let data;
+      try { data = JSON.parse(reader.result); } catch(e) { mostrarToast('⚠️ Ese archivo no es un respaldo válido'); info.textContent = ''; input.value = ''; return; }
+      if (!data || typeof data !== 'object' || Array.isArray(data) || !(Array.isArray(data.historial) || data.hoy)) {
+        mostrarToast('⚠️ Este archivo no parece un respaldo de la florería'); info.textContent = ''; input.value = ''; return;
+      }
+      const dias = Array.isArray(data.historial) ? data.historial.length : 0;
+      const fecha = data.exportado ? new Date(data.exportado).toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'}) : 'fecha desconocida';
+      if (!confirm('Respaldo del ' + fecha + ' con ' + dias + ' días en el historial.\n\nEsto reemplazará toda la información actual. ¿Continuar?')) { input.value = ''; return; }
+      aplicarBackup(data);
+      info.textContent = '✅ Restaurado: ' + archivo.name;
+      input.value = '';
+    };
+    reader.readAsText(archivo);
+  }
+
+  function aplicarBackup(data) {
     hoy = data.hoy || { fecha: fechaHoyStr(), ventas: [], gastos: [] };
     historial = data.historial || [];
     distConfig = data.distConfig || { sueldo:50, inversion:30, ahorro:20 };
@@ -1950,11 +2330,15 @@
     repartos = data.repartos || [];
     productosCatalogo = data.productosCatalogo || PRODUCTOS_DEFAULT.map(p => ({...p}));
     fotosProductos = data.fotosProductos || {};
-    guardarHoy(); guardarHistorial(); guardarDist(); guardarGananciaRepartida(); guardarRepartos(); guardarProductosCatalogo(); guardarFotosProductos();
+    if (Array.isArray(data.pedidosPendientes)) pedidosPendientes = data.pedidosPendientes;
+    inicializarDia(); // si el respaldo trae un "hoy" viejo, lo archiva en el historial
+    guardarHoy(); guardarHistorial(); guardarDist(); guardarGananciaRepartida(); guardarRepartos(); guardarProductosCatalogo(); guardarFotosProductos(); guardarPedidosPendientes();
     mostrarToast('✅ Respaldo restaurado');
     actualizarHeaderTotal();
     actualizarBadgeRegistro();
-    renderRegistro(); renderResumen(); renderHistorial(); renderDistribucion(); renderProductosGridVenta(); renderProductosGridPedido();
+    actualizarBadgePedidos();
+    actualizarFlotantePedidos();
+    renderRegistro(); renderResumen(); renderHistorial(); renderDistribucion(); renderProductosGridVenta(); renderProductosGridPedido(); renderPedidos();
   }
 
   // ═══════════════════════════════════════════════════
